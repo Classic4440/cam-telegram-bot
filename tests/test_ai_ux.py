@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from bot.ai import ChatResult
+from bot.ai import ChatResult, collapse_repeated_command_mentions
 from bot.commands.personal import delete_saved_note, list_saved_notes, save_note
 from bot.config import Settings
 from bot.errors import AIUnavailable
@@ -239,3 +239,14 @@ def test_saved_note_commands_are_listed_for_users() -> None:
     discover()
     names = {command.name for command in visible_commands()}
     assert {"save", "saved", "unsave"} <= names
+
+
+
+def test_repeated_slash_command_mentions_are_collapsed() -> None:
+    noisy = "Use /help, /notify, /notify, /notify, /notify to see commands."
+    assert collapse_repeated_command_mentions(noisy) == "Use /help, /notify to see commands."
+
+
+def test_distinct_command_mentions_are_preserved() -> None:
+    text = "Use /help, /timezone, and /remind."
+    assert collapse_repeated_command_mentions(text) == text
