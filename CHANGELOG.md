@@ -1,5 +1,7 @@
 # Changelog
 
+All notable changes are documented here. Every change merged into main must increment the application version in bot/version.py.
+
 ## [2.6.7] - 2026-12-23
 
 - Add guided argument prompts for common commands when users select bare commands from Telegram's command menu.
