@@ -2,6 +2,18 @@
 
 All notable changes are documented here. Every change merged into main must increment the application version in bot/version.py.
 
+## [2.6.7] - 2026-12-23
+
+- Add guided argument prompts for common commands when users select bare commands from Telegram's command menu.
+- Turn `/help` command listings into interactive buttons that run commands through the standard middleware and prompt for missing arguments.
+- Scope pending command input to the initiating user and Telegram chat.
+- Restrict `/personal`, `/update`, `/save`, `/saved` and `/unsave` to private chats; fail closed if chat context is unavailable.
+- Download and validate generated image bytes server-side, then upload the file to Telegram instead of passing a remote URL to Telegram's fetcher.
+- Add regression tests for guided command flow, privacy boundaries and image uploads.
+
+
+All notable changes are documented here. Every change merged into main must increment the application version in bot/version.py.
+
 ## [2.6.6] - 2026-12-23
 
 - Establish Cam's canonical identity and DanielMac creator attribution in the AI system prompt.

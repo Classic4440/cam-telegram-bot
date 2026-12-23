@@ -84,7 +84,9 @@
 **Command Registry** (`bot/registry.py`):
 - Plugin-style with `@command` decorator and auto-discovery.
 - Middleware: admin gate, token-bucket rate limit, stats, XP, error boundary.
-- Dynamic `/help`, bot menu, and AI system prompt built from registry.
+- Argument-taking commands can declare guided prompts; pending input is scoped to the Telegram user and chat and is routed through normal command middleware.
+- Dynamic `/help` includes interactive command buttons; Telegram's native BotCommand selection still sends the bare command immediately because bots cannot prefill the client composer.
+- Private profile and note commands must reject all non-private or unknown chat contexts.
 
 ## References
 
@@ -96,7 +98,7 @@
 ---
 
 **Last Updated**: 2026-12-23
-**Status**: Active maintenance; release version 2.6.6.
+**Status**: Active maintenance; release version 2.6.7.
 
 ## Mandatory Versioned Release Rules
 

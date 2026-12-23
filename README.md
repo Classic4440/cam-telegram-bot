@@ -4,7 +4,7 @@ A modular Telegram bot built with Python, python-telegram-bot, Groq AI and Supab
 
 ## Current release
 
-- **Application version:** 2.6.6
+- **Application version:** 2.6.7
 - **Version source of truth:** `bot/version.py`
 - **Production service:** https://cam-telegram-bot.onrender.com
 - **Canonical repository:** https://github.com/Classic4440/cam-telegram-bot
@@ -57,7 +57,15 @@ Do not deploy intermediate commits from a release branch. Do not claim tests or 
 - The current Telegram chat title and type are passed as metadata, not instructions.
 - Saved user profiles are injected into private-chat AI requests only; group conversations do not receive the user's private profile.
 - Old assistant self-descriptions with stale versions or false creator claims are filtered before prompt construction.
-- Apply `supabase/migrations/20261223_02_chat_scoped_ai_history.sql` before deploying this release.
+- The chat-scoped history migration from 2.6.6 is already applied in production; 2.6.7 adds no database migration.
+
+## Command interaction and privacy
+
+- Telegram's native bot-command menu sends a selected command immediately; the Bot API does not let a bot place arbitrary text into the user's composer. Bare argument-taking commands now start a guided prompt instead of stopping at a usage error.
+- `/help` category listings provide interactive command buttons. Selecting one runs the command inside the bot and asks for missing details where needed.
+- Pending command input is scoped to the initiating Telegram user and chat; the next text message is consumed as that command's arguments.
+- `/personal`, `/update`, `/save`, `/saved` and `/unsave` are private-chat-only. The bot fails closed when the chat type is unavailable.
+- Image generation downloads and validates the provider's image bytes on the server, then uploads the file to Telegram; Telegram no longer has to fetch a third-party URL.
 
 ## Project documentation
 

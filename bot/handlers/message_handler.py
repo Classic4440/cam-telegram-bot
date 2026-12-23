@@ -14,8 +14,7 @@ from bot.commands.admin import handle_natural_delete_request, is_natural_delete_
 from bot.commands.games import handle_game_text
 from bot.errors import AIUnavailable
 from bot.formatting import markdown_to_html, reply_ai
-from bot.registry import callback
-from bot.registry import command_summary
+from bot.registry import callback, command_summary, dispatch_pending_command
 from bot.security import sanitize_text
 from bot.state import get_state
 from bot.store import PersistenceFailure
@@ -44,6 +43,8 @@ async def handle_user_text(
 ) -> None:
     """Send text through the standard AI chat and memory pipeline."""
     if not update.message:
+        return
+    if await dispatch_pending_command(update, context, text):
         return
     if await handle_game_text(update, context, text):
         return

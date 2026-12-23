@@ -13,9 +13,9 @@ from bot.store import PersistenceFailure
 async def _require_private_chat(update: Update) -> bool:
     chat = getattr(update, "effective_chat", None)
     message = getattr(update, "effective_message", None)
-    if chat is not None and chat.type != "private":
+    if chat is None or chat.type != "private":
         if message is not None:
-            await message.reply_text("For privacy, manage saved notes by messaging me directly.")
+            await message.reply_text("For privacy, use this command in a private chat with me.")
         return False
     return True
 
@@ -127,6 +127,8 @@ async def personal(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user = update.effective_user
     if message is None or user is None:
         return
+    if not await _require_private_chat(update):
+        return
 
     text = " ".join(context.args).strip()
     if not text:
@@ -153,6 +155,8 @@ async def update_profile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     message = update.effective_message
     user = update.effective_user
     if message is None or user is None:
+        return
+    if not await _require_private_chat(update):
         return
 
     state = get_state(context)

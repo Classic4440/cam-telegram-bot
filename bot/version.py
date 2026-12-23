@@ -1,10 +1,9 @@
 """Application version and release notes."""
 
-__version__ = "2.6.6"
+__version__ = "2.6.7"
 
 RELEASE_NOTES = (
-    "Corrected Cam's authoritative identity and creator attribution; injects live Telegram chat "
-    "metadata; filters obsolete self-identification replies; isolates AI history by user and chat; "
-    "and prevents private user profiles from being injected into group conversations. Adds the "
-    "chat-scoped history migration and regression coverage."
+    "Adds guided argument prompts and interactive help-command buttons; restricts saved profile "
+    "commands to private chats; downloads generated images before uploading them to Telegram; "
+    "and adds regression coverage for command routing, chat isolation and privacy."
 )

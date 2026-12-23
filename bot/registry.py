@@ -35,6 +35,25 @@ logger = logging.getLogger(__name__)
 
 Handler = Callable[..., Awaitable[None]]
 _NAME = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
+_PRIVATE_COMMANDS = frozenset({"personal", "update", "save", "saved", "unsave"})
+_COMMAND_PROMPTS = {
+    "weather": "Which city or location should I check? Send the place name, for example: Kampala.",
+    "translate": "Send the target language followed by the text, for example: French Good morning.",
+    "image": "Describe the image you want me to generate.",
+    "math": "Send the math expression to calculate, for example: sqrt(81) + 20.",
+    "prime": "Send the whole number you want me to check.",
+    "factor": "Send the whole number you want me to factor.",
+    "chord": "Send the chord name, for example: Cmaj7.",
+    "scale": "Send a root note and optional scale, for example: C major.",
+    "personal": "What information should I remember? Send it here in this private chat.",
+    "save": "What note should I save? Send the note text.",
+    "unsave": "Which saved note ID should I delete? Send its number.",
+    "logic": "Send the logic expression you want me to solve.",
+    "units": "Send the conversion, for example: 10 km to mi.",
+    "convert": "Send the number-base conversion, for example: 255 from 10 to 16.",
+    "time": "Which city or timezone do you want the time for?",
+    "search": "What should I search for?",
+}
 
 CATEGORY_ORDER = ["Core", "AI", "Fun", "Games", "Logic", "Tools", "Music", "Info", "Productivity", "Admin"]
 CATEGORY_ICONS = {
@@ -50,6 +69,8 @@ class CommandSpec:
     description: str
     category: str = "Core"
     usage: str = ""
+    prompt: str | None = None
+    private_only: bool = False
     aliases: tuple[str, ...] = ()
     admin_only: bool = False
     hidden: bool = False
@@ -67,6 +88,8 @@ def command(
     description: str,
     category: str = "Core",
     usage: str = "",
+    prompt: str | None = None,
+    private_only: bool = False,
     aliases: tuple[str, ...] = (),
     admin_only: bool = False,
     hidden: bool = False,
@@ -83,19 +106,22 @@ def command(
     def decorator(func: Handler) -> Handler:
         REGISTRY[name] = CommandSpec(
             name=name, handler=func, description=description, category=category,
-            usage=usage or f"/{name}", aliases=aliases, admin_only=admin_only, hidden=hidden,
-            cost=cost, xp=xp,
+            usage=usage or f"/{name}", prompt=prompt or _COMMAND_PROMPTS.get(name),
+            private_only=private_only or name in _PRIVATE_COMMANDS, aliases=aliases,
+            admin_only=admin_only, hidden=hidden, cost=cost, xp=xp,
         )
         return func
 
     return decorator
 
 
-def register(name: str) -> Callable[[Handler], Handler]:
+def register(
+    name: str, *, prompt: str | None = None, private_only: bool = False
+) -> Callable[[Handler], Handler]:
     """Compatibility decorator for Phase 4 command modules."""
     def decorator(func: Handler) -> Handler:
         description = (func.__doc__ or f"Run the /{name} command").strip()
-        return command(name, description=description)(func)
+        return command(name, description=description, prompt=prompt, private_only=private_only)(func)
 
     return decorator
 
@@ -161,6 +187,23 @@ def _wrap(spec: CommandSpec) -> Handler:
         if message is None or user is None:
             return
         state = get_state(context)
+        user_data = getattr(context, "user_data", None)
+        if user_data is not None:
+            user_data.pop("pending_command", None)
+
+        chat = getattr(update, "effective_chat", None)
+        if spec.private_only and (chat is None or chat.type != "private"):
+            await reply(message, "🔒 For privacy, use this command in a private chat with me.")
+            return
+
+        if spec.prompt and not getattr(context, "args", None):
+            if user_data is not None:
+                user_data["pending_command"] = {
+                    "name": spec.name,
+                    "chat_id": getattr(chat, "id", None),
+                }
+            await reply(message, spec.prompt)
+            return
 
         if spec.admin_only and user.id not in state.settings.admin_ids:
             await reply(message, "🔒 That command is for bot admins only.")
@@ -255,3 +298,35 @@ def build_handlers() -> list:
         handlers.append(CommandHandler([spec.name, *spec.aliases], _wrap(spec)))
     handlers.append(CallbackQueryHandler(dispatch_callback))
     return handlers
+
+
+
+async def dispatch_command(update, context, name: str, args: list[str] | None = None) -> bool:
+    """Run a registered command through its normal middleware."""
+    spec = REGISTRY.get(name)
+    if spec is None:
+        return False
+    previous_args = getattr(context, "args", None)
+    context.args = list(args or [])
+    try:
+        await _wrap(spec)(update, context)
+    finally:
+        context.args = previous_args
+    return True
+
+
+async def dispatch_pending_command(update, context, text: str) -> bool:
+    """Route the next text message to the command that requested its arguments."""
+    user_data = getattr(context, "user_data", None)
+    pending = user_data.get("pending_command") if user_data is not None else None
+    chat = getattr(update, "effective_chat", None)
+    if not isinstance(pending, dict) or chat is None:
+        return False
+    if pending.get("chat_id") != chat.id:
+        return False
+    name = pending.get("name")
+    if not isinstance(name, str):
+        user_data.pop("pending_command", None)
+        return False
+    user_data.pop("pending_command", None)
+    return await dispatch_command(update, context, name, args=text.split())
