@@ -13,7 +13,8 @@ from bot.conversation import (
 
 def _context(mode="quiet"):
     return SimpleNamespace(
-        chat_data={"cam_presence": {"mode": mode}},\n        bot_data={},
+        chat_data={"cam_presence": {"mode": mode}},
+        bot_data={},
         bot=SimpleNamespace(username="DanielMacBot", id=900),
     )
 
