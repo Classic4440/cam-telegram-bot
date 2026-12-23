@@ -67,7 +67,9 @@ Do not deploy intermediate commits from a release branch. Do not claim tests or 
   - **Quiet:** direct address, mention or reply only (default).
   - **Selective:** also considers questions that explicitly mention Cam.
   - **Social:** considers question-like messages through an AI relevance classifier, with a three-minute per-chat response throttle. It should ignore unrelated human conversation.
-- Only Telegram group administrators or the group creator can change the mode. Admin status is rechecked when a mode button is used.\n- Channel admins can DM Cam and use `/cam_mode @channelusername` to switch that channel between Muted and Quiet. Cam must be an administrator in the target channel so Telegram can verify the requesting admin. Channel posts never trigger Social mode or privileged commands.\n- Social mode can only inspect ordinary group questions if Telegram delivers those messages to the bot. If privacy mode is enabled, disable it with BotFather `/setprivacy` or make Cam a group administrator.
+- Only Telegram group administrators or the group creator can change the mode. Admin status is rechecked when a mode button is used.
+- Channel admins can DM Cam and use `/cam_mode @channelusername` to switch that channel between Muted and Quiet. Cam must be an administrator in the target channel so Telegram can verify the requesting admin. Channel posts never trigger Social mode or privileged commands.
+- Social mode can only inspect ordinary group questions if Telegram delivers those messages to the bot. If privacy mode is enabled, disable it with BotFather `/setprivacy` or make Cam a group administrator.
 - Group mode settings are currently in process chat state and reset when the Render service restarts. Durable per-group settings are planned as a follow-up.
 - Channel posts are silent unless the post begins with a Cam wake phrase or mentions the bot. Channel admins can configure Muted/Quiet from a private chat with `/cam_mode @channelusername`. Channel posts receive conversational replies only; privileged command execution is not enabled because Telegram channel-post updates do not reliably identify the human actor who published them.
 
