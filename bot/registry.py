@@ -47,7 +47,6 @@ _COMMAND_PROMPTS = {
     "scale": "Send a root note and optional scale, for example: C major.",
     "personal": "What information should I remember? Send it here in this private chat.",
     "save": "What note should I save? Send the note text.",
-    "unsave": "Which saved note ID should I delete? Send its number.",
     "logic": "Send the logic expression you want me to solve.",
     "units": "Send the conversion, for example: 10 km to mi.",
     "convert": "Send the number-base conversion, for example: 255 from 10 to 16.",
