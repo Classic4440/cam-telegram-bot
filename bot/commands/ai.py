@@ -37,9 +37,9 @@ def _download_generated_image(prompt: str) -> tuple[bytes, str]:
 
     if not image_bytes or len(image_bytes) > 10 * 1024 * 1024:
         raise ValueError("Image provider returned an empty or oversized file.")
-    if image_bytes.startswith(b"\\xff\\xd8\\xff"):
+    if image_bytes.startswith(b"\xff\xd8\xff"):
         return image_bytes, "cam-generated.jpg"
-    if image_bytes.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+    if image_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
         return image_bytes, "cam-generated.png"
     raise ValueError(f"Image provider returned an unsupported file type ({content_type or 'unknown'}).")
 
