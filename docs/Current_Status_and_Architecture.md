@@ -193,3 +193,13 @@ Groq is fast & cheap. Fallback chain ensures the bot remains functional if Groq 
 
 **Status**: Content generation stages 1–3 complete; modular polling bot and profile memory implemented.
 **Maintainer**: DanielMac (marklikyfc@gmail.com)
+
+
+## Release and Version Enforcement
+
+- Current application version: **2.6.3**, defined in `bot/version.py`.
+- Every change merged into `main`, including documentation-only and configuration-only changes, must increment MAJOR.MINOR.PATCH and update `RELEASE_NOTES`.
+- `CHANGELOG.md` and `README.md` must be updated in the same release change set.
+- Render's build command must run `python scripts/check_version_bump.py` before dependency installation. The checker compares the current commit with its first parent and rejects a non-incremented or unverifiable version.
+- Release pull requests must be squash-merged into `main` so the gate evaluates one release commit against the previous release.
+- A manually configured Render service requires a one-time dashboard Build Command update; editing `render.yaml` alone does not change existing manual service settings.
