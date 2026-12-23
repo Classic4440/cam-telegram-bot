@@ -63,7 +63,7 @@ def test_muted_group_ignores_even_direct_address():
 
 def test_selective_mode_requires_cam_in_question():
     context = _context("selective")
-    assert should_consider_group_message(_update("Cam, what can you do?"), context)[0] is True
+    assert should_consider_group_message(_update("What can Cam do?"), context)[0] is True
     assert should_consider_group_message(_update("What can this bot do?"), context)[0] is False
 
 
