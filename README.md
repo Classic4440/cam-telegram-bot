@@ -4,7 +4,7 @@ A modular Telegram bot built with Python, python-telegram-bot, Groq AI and Supab
 
 ## Current release
 
-- **Application version:** 2.7.0
+- **Application version:** 2.8.0
 - **Version source of truth:** `bot/version.py`
 - **Production service:** https://cam-telegram-bot.onrender.com
 - **Canonical repository:** https://github.com/Classic4440/cam-telegram-bot
@@ -50,6 +50,34 @@ Release changes must be squash-merged into one commit so the gate compares the c
 
 Do not deploy intermediate commits from a release branch. Do not claim tests or deployment checks passed unless they were actually run and observed.
 
+## Wake-word natural-language actions (2.8.0)
+
+- Start a message with `Cam`, `Hey Cam`, `Yo Cam`, `Yoo Cam`, `Okay Cam` or `Hi Cam` to ask Cam to perform an action in plain English.
+- Examples: `Hey Cam, set a timer for 50 seconds`, `Cam, what's the weather in Matugga?`, `Yoo Cam, delete the last 5 messages`.
+- The fast AI model classifies the request into a registered command, ordinary chat, clarification or ignore decision. It cannot execute arbitrary code or invent a command.
+- Actions are dispatched through the existing command registry and middleware. Permission checks, rate limits, input validation and destructive-action confirmation remain in the actual command handlers.
+- Normal private conversation remains available without a wake phrase. A wake phrase enables explicit action routing.
+
+## Group and channel presence (2.8.0)
+
+- Groups start in **quiet** mode. Cam ignores ordinary human-to-human conversation.
+- Cam responds when directly addressed with a wake phrase, mentioned as `@DanielMacBot`, or when a user replies to one of Cam's messages.
+- Admins can use `/cam_mode` in a group to select:
+  - **Muted:** suppresses Cam's natural-language AI replies in the group. Slash commands remain available.
+  - **Quiet:** direct address, mention or reply only (default).
+  - **Selective:** also considers questions that explicitly mention Cam.
+  - **Social:** considers question-like messages through an AI relevance classifier, with a three-minute per-chat response throttle. It should ignore unrelated human conversation.
+- Only Telegram group administrators or the group creator can change the mode. Admin status is rechecked when a mode button is used.
+- Group mode settings are currently in process chat state and reset when the Render service restarts. Durable per-group settings are planned as a follow-up.
+- Channel posts are silent unless the post begins with a Cam wake phrase or mentions the bot. Channel posts receive conversational replies only; privileged command execution is not enabled because Telegram channel-post updates do not reliably identify the human actor who published them. Channel mode controls are not yet available through channel posts.
+
+## Image generation
+
+- Image prompts are downloaded and validated server-side, then uploaded to Telegram.
+- The unauthenticated Pollinations Classic endpoint is used when no key is configured and is subject to provider limits.
+- For authenticated generation, add a secret `POLLINATIONS_API_KEY` to Render environment variables. Create a server-side secret key at https://enter.pollinations.ai/keys; never put it in source code or a public URL.
+- HTTP authentication/balance errors, rate limits and prompt-policy rejections now produce distinct user-facing messages. Provider status and a sanitized error excerpt are recorded in logs.
+
 ## AI identity, context and memory boundaries
 
 - Cam's identity and creator attribution are defined in the AI system prompt; runtime version is authoritative over conversation history.
@@ -57,24 +85,22 @@ Do not deploy intermediate commits from a release branch. Do not claim tests or 
 - The current Telegram chat title and type are passed as metadata, not instructions.
 - Saved user profiles are injected into private-chat AI requests only; group conversations do not receive the user's private profile.
 - Old assistant self-descriptions with stale versions or false creator claims are filtered before prompt construction.
-- The chat-scoped history migration from 2.6.6 is already applied in production; 2.6.7 adds no database migration.
 
 ## Command interaction and privacy
 
-- Telegram's native bot-command menu sends a selected command immediately; the Bot API does not let a bot place arbitrary text into the user's composer. Bare argument-taking commands now start a guided prompt instead of stopping at a usage error.
+- Telegram's native bot-command menu sends a selected command immediately; the Bot API does not let a bot place arbitrary text into the user's composer. Bare argument-taking commands start a guided prompt.
 - `/help` category listings provide interactive command buttons. Selecting one runs the command inside the bot and asks for missing details where needed.
-- Pending command input is scoped to the initiating Telegram user and chat; the next text message is consumed as that command's arguments.
-- `/personal`, `/update`, `/save`, `/saved` and `/unsave` are private-chat-only. The bot fails closed when the chat type is unavailable.
-- `/saved` shows an interactive list of your latest 10 notes with Open and Delete actions. Deletion requires a separate confirmation; bare `/unsave` opens the same selector, while `/unsave <note_id>` remains supported.
-- Image generation downloads and validates the provider's image bytes on the server, then uploads the file to Telegram; Telegram no longer has to fetch a third-party URL.
+- Pending command input is scoped to the initiating Telegram user and chat.
+- `/personal`, `/update`, `/save`, `/saved` and `/unsave` are private-chat-only.
+- `/saved` shows an interactive list of your latest 10 notes with Open and Delete actions. Deletion requires a separate confirmation; bare `/unsave` opens the same selector.
 
-## Group moderation commands (2.6.9)
+## Group moderation commands
 
 - Reply to a message with `/delete` to remove that one message.
 - `/delete 5`, `/purge 5` or `/clear 5` previews the five most recent eligible messages and requires an administrator to confirm.
-- Bare `/delete`, `/purge` and `/clear` open inline count presets (5, 10, 20, 50 or 100). Typed forms such as `/delete last 5` and natural-language requests such as “delete the last 5 messages” are also supported.
-- Bulk requests are limited to 1–100 messages, require the requester to be a group administrator and the bot to have Delete Messages permission, and re-check permissions when confirmed.
-- Telegram does not provide bots with an API to retrieve arbitrary chat history. The bot can only select messages it has observed since its current process started; its in-memory selection index resets on restart. Whole-group “delete everything” is therefore not supported. Telegram also prevents deletion of messages older than 48 hours.
+- Bare `/delete`, `/purge` and `/clear` open inline count presets (5, 10, 20, 50 or 100). Typed forms and natural-language requests are also supported.
+- Bulk requests require the requester to be a group administrator and the bot to have Delete Messages permission; permissions are rechecked when confirmed.
+- Telegram does not provide bots with an API to retrieve arbitrary chat history. The bot can only select messages it has observed since its current process started; its in-memory selection index resets on restart. Whole-group deletion is unsupported, and Telegram prevents deletion of messages older than 48 hours.
 
 ## Project documentation
 
