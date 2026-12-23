@@ -75,18 +75,33 @@ async def handle_user_text(
         await handle_natural_delete_request(update, context)
         return
 
+    chat = update.effective_chat
+    if chat is None:
+        return
+    chat_context = {
+        "type": str(chat.type),
+        "title": str(chat.title or ""),
+        "username": str(chat.username or ""),
+    }
+    include_profile = chat.type == "private"
     persistence_warning: str | None = None
     try:
         async with state.user_lock(user.id):
-            history = await state.store.load_history(user.id, state.settings.history_messages)
+            history = await state.store.load_history(
+                user.id, state.settings.history_messages, chat_id=chat.id
+            )
             result = await state.ai.chat(
                 sanitized_text,
                 history,
                 user_id=user.id,
                 commands=command_summary(),
+                chat_context=chat_context,
+                include_profile=include_profile,
             )
             try:
-                await state.store.save_turn(user.id, sanitized_text, result.text)
+                await state.store.save_turn(
+                    user.id, sanitized_text, result.text, chat_id=chat.id
+                )
             except PersistenceFailure as exc:
                 persistence_warning = str(exc)
             state.stats.messages += 1
@@ -101,6 +116,8 @@ async def handle_user_text(
                 str(sent.message_id): {
                     "text": sanitized_text,
                     "history": trim_history(history, state.settings.history_chars),
+                    "chat_context": chat_context,
+                    "include_profile": include_profile,
                 }
             }
     except AIUnavailable:
@@ -157,6 +174,8 @@ async def handle_regenerate_callback(
                 request["history"],
                 user_id=user.id,
                 commands=command_summary(),
+                chat_context=request.get("chat_context"),
+                include_profile=bool(request.get("include_profile", False)),
             )
         try:
             await query.edit_message_text(
