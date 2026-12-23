@@ -82,6 +82,8 @@ async def handle_user_text(
         "type": str(chat.type),
         "title": str(chat.title or ""),
         "username": str(chat.username or ""),
+        "sender_name": str(user.full_name or user.first_name or ""),
+        "sender_username": str(user.username or ""),
     }
     include_profile = chat.type == "private"
     persistence_warning: str | None = None
