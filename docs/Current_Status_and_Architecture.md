@@ -18,7 +18,8 @@ This is a **high-power, modular Telegram bot** built with python-telegram-bot 22
 - `/remind` supports direct and two-step inline-cancelable flows.
 - AI replies provide a user-scoped Regenerate button.
 - `/save`, `/saved` and `/unsave` provide private notes; `/personal` and `/update` are also private-chat-only.
-- Bare argument-taking commands launch user/chat-scoped guided prompts; `/help` exposes interactive command buttons that dispatch through standard middleware and ask for missing arguments.\n- Group cleanup: `/delete`, `/purge` and `/clear` open inline count presets (5, 10, 20, 50 and 100); typed counts and natural-language “delete last N” requests are supported. The bot previews tracked target messages and requires confirmation. Slash commands are excluded from the target index. Single-message reply deletion remains supported.
+- Bare argument-taking commands launch user/chat-scoped guided prompts; `/help` exposes interactive command buttons that dispatch through standard middleware and ask for missing arguments.
+- Group cleanup: `/delete`, `/purge` and `/clear` open inline count presets (5, 10, 20, 50 and 100); typed counts and natural-language “delete last N” requests are supported. The bot previews tracked target messages and requires confirmation. Slash commands are excluded from the target index. Single-message reply deletion remains supported.
 
 #### 2. AI Service (`bot/ai.py`)
 - Regex intent routing, persona/mode customization, Groq primary model with fallback.
