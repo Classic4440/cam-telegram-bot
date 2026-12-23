@@ -15,7 +15,7 @@ async def _require_private_chat(update: Update) -> bool:
     message = getattr(update, "effective_message", None)
     if chat is None or chat.type != "private":
         if message is not None:
-            await message.reply_text("For privacy, manage saved notes by messaging me directly.")
+            await message.reply_text("For privacy, use this command in a private chat with me.")
         return False
     return True
 
