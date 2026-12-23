@@ -65,8 +65,13 @@ async def image(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             _download_generated_image, prompt, get_state(context).settings.pollinations_api_key
         )
     except HTTPError as exc:
-        if exc.code in {401, 402, 403}:
-            user_message = "The image provider rejected its API credentials or has no available generation balance. The bot owner needs to check POLLINATIONS_API_KEY and its balance."
+        api_key_configured = bool(get_state(context).settings.pollinations_api_key)
+        if exc.code == 401:
+            user_message = "The image provider rejected its API key. The bot owner needs to check POLLINATIONS_API_KEY."
+        elif exc.code == 402 and not api_key_configured:
+            user_message = "The provider's free image-generation allowance is unavailable or exhausted. Configure a server-side POLLINATIONS_API_KEY for authenticated generation."
+        elif exc.code in {402, 403}:
+            user_message = "The image provider has no available generation balance or the API key lacks permission. Check POLLINATIONS_API_KEY and its balance."
         elif exc.code == 429:
             user_message = "The image provider is rate-limiting requests. Please wait before generating another image."
         elif exc.code == 422:
