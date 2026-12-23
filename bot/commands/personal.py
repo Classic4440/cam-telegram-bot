@@ -127,6 +127,8 @@ async def personal(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user = update.effective_user
     if message is None or user is None:
         return
+    if not await _require_private_chat(update):
+        return
 
     text = " ".join(context.args).strip()
     if not text:
@@ -153,6 +155,8 @@ async def update_profile(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     message = update.effective_message
     user = update.effective_user
     if message is None or user is None:
+        return
+    if not await _require_private_chat(update):
         return
 
     state = get_state(context)
