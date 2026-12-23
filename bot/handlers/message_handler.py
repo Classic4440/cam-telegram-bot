@@ -71,10 +71,10 @@ async def handle_user_text(
     """Route direct natural-language actions safely, then use the normal chat pipeline."""
     if not update.message:
         return
+    if await dispatch_pending_command(update, context, text):
+        return
     consider, routed_text, explicitly_addressed = should_consider_group_message(update, context)
     if not consider:
-        return
-    if await dispatch_pending_command(update, context, text):
         return
     if await handle_game_text(update, context, text):
         return
