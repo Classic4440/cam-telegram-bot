@@ -18,7 +18,7 @@ This is a **high-power, modular Telegram bot** built with python-telegram-bot 22
 - `/remind` supports direct and two-step inline-cancelable flows.
 - AI replies provide a user-scoped Regenerate button.
 - `/save`, `/saved` and `/unsave` provide private notes; `/personal` and `/update` are also private-chat-only.
-- Bare argument-taking commands launch user/chat-scoped guided prompts; `/help` exposes interactive command buttons that dispatch through standard middleware and ask for missing arguments.
+- Bare argument-taking commands launch user/chat-scoped guided prompts; `/help` exposes interactive command buttons that dispatch through standard middleware and ask for missing arguments.\n- Group moderation: `/delete`, `/purge` and `/clear` offer recent-message cleanup presets, a target preview and explicit confirmation; reply-to-`/delete` remains available for one message.
 
 #### 2. AI Service (`bot/ai.py`)
 - Regex intent routing, persona/mode customization, Groq primary model with fallback.
@@ -48,7 +48,7 @@ This is a **high-power, modular Telegram bot** built with python-telegram-bot 22
 
 ## Release and Version Enforcement
 
-- Current application version: **2.6.7**, defined in `bot/version.py`.
+- Current application version: **2.6.8**, defined in `bot/version.py`.
 - Every change merged into `main`, including docs-only and config-only changes, must increment MAJOR.MINOR.PATCH and update release notes.
 - `CHANGELOG.md` and `README.md` must be updated in the same release.
 - Render runs `python scripts/check_version_bump.py` before installing dependencies.
