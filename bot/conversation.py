@@ -122,7 +122,7 @@ def should_consider_group_message(update: Update, context) -> tuple[bool, str, b
     raw = message.text or message.caption or ""
     direct, normalized = is_direct_address(update, context)
     if chat.type == "private":
-        return True, normalized, True
+        return True, normalized, direct
     if chat.type not in {"group", "supergroup"}:
         return direct, normalized, direct
     mode = group_mode(context, chat.id)
@@ -135,7 +135,7 @@ def should_consider_group_message(update: Update, context) -> tuple[bool, str, b
     if mode == "social" and "?" in raw:
         last = float(context.chat_data.get("cam_last_social_reply", 0))
         if time.time() - last >= 180:
-            return True, raw, True
+            return True, raw, False
     return False, raw, False
 
 
