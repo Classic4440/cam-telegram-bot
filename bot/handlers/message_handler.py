@@ -122,9 +122,6 @@ async def handle_user_text(
                 if not await dispatch_command(update, context, intent["command"], intent["args"]):
                     await reply_ai(update.message, "I couldn't find that action in my command registry.")
                 return
-            if intent["intent"] == "chat" and intent.get("response"):
-                # Continue through the standard conversational pipeline for context and memory.
-                sanitized_text = sanitized_text
         elif explicitly_addressed:
             await reply_ai(update.message, "I couldn't safely understand that request. Could you rephrase it?")
             return
