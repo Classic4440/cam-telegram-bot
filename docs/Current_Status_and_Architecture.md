@@ -19,6 +19,7 @@ This is a **high-power, modular Telegram bot** built with python-telegram-bot 22
 - AI replies provide a user-scoped Regenerate button.
 - `/save`, `/saved` and `/unsave` provide private notes; `/personal` and `/update` are also private-chat-only.
 - Bare argument-taking commands launch user/chat-scoped guided prompts; `/help` exposes interactive command buttons that dispatch through standard middleware and ask for missing arguments.
+- Group cleanup: `/delete`, `/purge` and `/clear` open inline count presets (5, 10, 20, 50 and 100); typed counts and natural-language “delete last N” requests are supported. The bot previews tracked target messages and requires confirmation. Slash commands are excluded from the target index. Single-message reply deletion remains supported.
 
 #### 2. AI Service (`bot/ai.py`)
 - Regex intent routing, persona/mode customization, Groq primary model with fallback.
@@ -48,11 +49,11 @@ This is a **high-power, modular Telegram bot** built with python-telegram-bot 22
 
 ## Release and Version Enforcement
 
-- Current application version: **2.6.7**, defined in `bot/version.py`.
+- Current application version: **2.6.9**, defined in `bot/version.py`.
 - Every change merged into `main`, including docs-only and config-only changes, must increment MAJOR.MINOR.PATCH and update release notes.
 - `CHANGELOG.md` and `README.md` must be updated in the same release.
 - Render runs `python scripts/check_version_bump.py` before installing dependencies.
 - When the checkout lacks first-parent history or a configured remote, the checker fetches the canonical GitHub HTTPS repository URL and reads the first-parent version from `FETCH_HEAD`.
 - The gate rejects missing, malformed, unchanged, downgraded or unverifiable versions.
 - Release PRs must be squash-merged into `main`.
-- Apply `supabase/migrations/20261223_02_chat_scoped_ai_history.sql` before deploying 2.6.6. Release 2.6.7 requires no additional database migration.
+- Apply `supabase/migrations/20261223_02_chat_scoped_ai_history.sql` before deploying 2.6.6. Releases 2.6.7–2.6.9 require no additional database migration. Group moderation tracks up to 200 observed message IDs per chat in process memory and resets on restart. Telegram does not expose arbitrary chat history to bots, so whole-chat deletion is unsupported. Bulk deletion is capped at 100 messages, enforces a 48-hour age limit, and revalidates the requesting administrator and the bot's Delete Messages permission.

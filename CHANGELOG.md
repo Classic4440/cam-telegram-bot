@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.6.9] - 2026-12-23
+
+- Add inline count-selection buttons to bare `/delete`, `/purge` and `/clear` commands (5, 10, 20, 50 and 100).
+- Keep typed count forms such as `/delete 5`, `/delete last 5`, `/purge 10` and natural-language “delete the last 5 messages”.
+- Exclude slash commands from the tracked deletion target index so invoking commands cannot be selected by a later button action.
+- Continue to preview the target count and require explicit confirmation, with requester and bot permissions rechecked at execution.
+- Add regression coverage for the menu count parser and tracked-message selection.
+- No database migration required.
+
+
+
 ## [2.6.8] - 2026-12-23
 
 - Extend `/delete` to accept a message count while preserving reply-to-delete behavior.
