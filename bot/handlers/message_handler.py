@@ -43,6 +43,8 @@ async def handle_channel_post(update: Update, context: ContextTypes.DEFAULT_TYPE
         return
     from bot.conversation import is_direct_address
     direct, normalized = is_direct_address(update, context)
+    if group_mode(context, update.effective_chat.id) == "muted":
+        return
     if not direct:
         return
     state = get_state(context)
