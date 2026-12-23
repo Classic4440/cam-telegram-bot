@@ -4,6 +4,8 @@ A modular Telegram bot built with Python, python-telegram-bot, Groq AI and Supab
 
 ## Current release
 
+- **Application version:** 2.8.1
+
 - **Application version:** 2.8.0
 - **Version source of truth:** `bot/version.py`
 - **Production service:** https://cam-telegram-bot.onrender.com
@@ -50,7 +52,7 @@ Release changes must be squash-merged into one commit so the gate compares the c
 
 Do not deploy intermediate commits from a release branch. Do not claim tests or deployment checks passed unless they were actually run and observed.
 
-## Wake-word natural-language actions (2.8.0)
+## Wake-word natural-language actions (2.8.0–2.8.1)
 
 - Start a message with `Cam`, `Hey Cam`, `Yo Cam`, `Yoo Cam`, `Okay Cam` or `Hi Cam` to ask Cam to perform an action in plain English.
 - Examples: `Hey Cam, set a timer for 50 seconds`, `Cam, what's the weather in Matugga?`, `Yoo Cam, delete the last 5 messages`.
@@ -58,7 +60,7 @@ Do not deploy intermediate commits from a release branch. Do not claim tests or 
 - Actions are dispatched through the existing command registry and middleware. Permission checks, rate limits, input validation and destructive-action confirmation remain in the actual command handlers.
 - Normal private conversation remains available without a wake phrase. A wake phrase enables explicit action routing.
 
-## Group and channel presence (2.8.0)
+## Group and channel presence (2.8.0–2.8.1)
 
 - Groups start in **quiet** mode. Cam ignores ordinary human-to-human conversation.
 - Cam responds when directly addressed with a wake phrase, mentioned as `@DanielMacBot`, or when a user replies to one of Cam's messages.
