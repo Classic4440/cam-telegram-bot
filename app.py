@@ -13,6 +13,7 @@ from werkzeug.serving import BaseWSGIServer, make_server
 
 from bot.ai import AIService
 from bot.commands.utility import build_reminder_conversation_handler, restore_pending_reminders
+from bot.commands.bulk_delete import track_recent_message
 from bot.config import Settings
 from bot.content import ContentLibrary
 from bot.handlers import handle_audio, handle_image, handle_message, handle_voice
@@ -169,6 +170,9 @@ async def main() -> None:
         content_lib=content_library,
     )
 
+    # Observe group messages before command handlers so moderation can only target
+    # messages the bot actually received during this process lifetime.
+    application.add_handler(MessageHandler(filters.ALL, track_recent_message), group=-1)
     application.add_handler(build_reminder_conversation_handler())
     for handler in build_handlers():
         application.add_handler(handler)
