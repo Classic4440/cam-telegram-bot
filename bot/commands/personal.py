@@ -4,7 +4,6 @@ from __future__ import annotations
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import ContextTypes
 
-from bot.formatting import reply
 from bot.registry import callback, command
 from bot.state import get_state
 from bot.store import PersistenceFailure
