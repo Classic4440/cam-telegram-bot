@@ -12,7 +12,7 @@ from telegram.ext import Application, JobQueue, MessageHandler, Updater, filters
 from werkzeug.serving import BaseWSGIServer, make_server
 
 from bot.ai import AIService
-from bot.commands.utility import build_reminder_conversation_handler
+from bot.commands.utility import build_reminder_conversation_handler, restore_pending_reminders
 from bot.config import Settings
 from bot.content import ContentLibrary
 from bot.handlers import handle_audio, handle_image, handle_message, handle_voice
@@ -90,7 +90,7 @@ async def _poll_with_conflict_retries(
         conflict_event.clear()
         try:
             await updater.start_polling(
-                allowed_updates=["message", "edited_message", "channel_post"],
+                allowed_updates=["message", "edited_message", "channel_post", "callback_query"],
                 error_callback=lambda error: _handle_polling_error(
                     error, loop, stop_event, conflict_event
                 ),
@@ -194,6 +194,7 @@ async def main() -> None:
     try:
         async with application:
             await application.start()
+            await restore_pending_reminders(application.job_queue, store)
             try:
                 await _poll_with_conflict_retries(updater, loop, stop_event)
             finally:
