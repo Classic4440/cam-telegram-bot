@@ -12,7 +12,7 @@ from telegram.ext import ContextTypes
 
 from bot.ai import trim_history
 from bot.commands.games import handle_game_text
-from bot.conversation import classify_intent, should_consider_group_message
+from bot.conversation import classify_intent, group_mode, should_consider_group_message
 from bot.errors import AIUnavailable
 from bot.formatting import markdown_to_html, reply_ai
 from bot.registry import callback, command_summary, dispatch_command, dispatch_pending_command
@@ -105,7 +105,8 @@ async def handle_user_text(
     from bot.conversation import strip_wake_phrase
     _, has_wake = strip_wake_phrase(text)
     is_group = chat.type in {"group", "supergroup"}
-    if explicitly_addressed or (not is_group and has_wake):
+    social_candidate = is_group and group_mode(context, chat.id) == "social" and not explicitly_addressed
+    if explicitly_addressed or social_candidate or (not is_group and has_wake):
         intent = await classify_intent(state.ai, sanitized_text, command_summary())
         if intent:
             if intent["intent"] == "ignore":
@@ -114,6 +115,8 @@ async def handle_user_text(
                 await reply_ai(update.message, intent["response"] or "Could you clarify what you want me to do?")
                 return
             if intent["intent"] == "command":
+                if social_candidate:
+                    return
                 if not await dispatch_command(update, context, intent["command"], intent["args"]):
                     await reply_ai(update.message, "I couldn't find that action in my command registry.")
                 return
@@ -123,8 +126,10 @@ async def handle_user_text(
         elif explicitly_addressed:
             await reply_ai(update.message, "I couldn't safely understand that request. Could you rephrase it?")
             return
+        elif social_candidate:
+            return
 
-    if is_group and not explicitly_addressed:
+    if social_candidate:
         context.chat_data["cam_last_social_reply"] = time.time()
 
     chat_context = {
