@@ -14,7 +14,7 @@ from bot.registry import command, callback, command_summary
 from bot.formatting import safe_reply
 
 logger = logging.getLogger(__name__)
-_WAKE_RE = re.compile(r"^\\s*(?:(?:hey|yo|yoo|okay|ok|hello|hi)\\s+)?cam\\b[,:!\\s-]*", re.I)
+_WAKE_RE = re.compile(r"^\s*(?:(?:hey|yo|yoo|okay|ok|hello|hi)\s+)?cam\b[,:!\s-]*", re.I)
 _MODES = ("muted", "quiet", "selective", "social")
 _MODE_HELP = {
     "muted": "Cam is muted in this chat. Slash commands still work.",
@@ -88,7 +88,7 @@ async def cam_mode(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         return
     current = group_mode(context, chat.id)
     await message.reply_text(
-        f"Cam's current mode: {current}.\\n\\n" + "\\n".join(f"• {name}: {_MODE_HELP[name]}" for name in _MODES),
+        f"Cam's current mode: {current}.\n\n" + "\n".join(f"• {name}: {_MODE_HELP[name]}" for name in _MODES),
         reply_markup=_mode_keyboard(chat.id, user.id),
     )
 
@@ -111,7 +111,7 @@ async def set_cam_mode(update: Update, context: ContextTypes.DEFAULT_TYPE, paylo
         await query.answer("Only chat administrators can change this.", show_alert=True)
         return
     context.chat_data["cam_presence"] = {"mode": mode, "updated_by": user.id, "updated_at": time.time()}
-    await query.edit_message_text(f"Cam mode set to {mode}.\\n{_MODE_HELP[mode]}")
+    await query.edit_message_text(f"Cam mode set to {mode}.\n{_MODE_HELP[mode]}")
 
 
 def should_consider_group_message(update: Update, context) -> tuple[bool, str, bool]:
@@ -140,18 +140,18 @@ def should_consider_group_message(update: Update, context) -> tuple[bool, str, b
 async def classify_intent(ai, text: str, commands: list[tuple[str, str]]) -> dict | None:
     """Ask the fast model for a strict action/chat/ignore decision; never execute model-generated code."""
     allowed = {name for name, _ in commands}
-    catalog = "\\n".join(f"{name}: {description}" for name, description in commands)
+    catalog = "\n".join(f"{name}: {description}" for name, description in commands)
     prompt = (
         "Classify this Telegram request. Return ONLY JSON with keys intent, command, args, response. "
         "intent must be one of command, chat, clarify, ignore. command must be an exact name from this "
         "allow-list or null. args must be an array of strings. response is a short clarification or "
         "reply when appropriate. Never invent capabilities. Choose ignore for ordinary group chatter "
         "not addressed to the bot. Destructive actions must route to their existing command handler. "
-        f"Allowed commands:\\n{catalog}\\nUser message: {text}"
+        f"Allowed commands:\n{catalog}\nUser message: {text}"
     )
     try:
         raw, _ = await ai.complete([{"role": "system", "content": prompt}], tier="fast", temperature=0, max_tokens=220)
-        match = re.search(r"\\{.*\\}", raw, re.S)
+        match = re.search(r"\{.*\}", raw, re.S)
         if not match:
             return None
         data = json.loads(match.group(0))
