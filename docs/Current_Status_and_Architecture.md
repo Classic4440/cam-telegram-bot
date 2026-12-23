@@ -17,7 +17,8 @@ This is a **high-power, modular Telegram bot** built with python-telegram-bot 22
 - `/timezone` stores an IANA timezone; `/time` and `/remind` use it.
 - `/remind` supports direct and two-step inline-cancelable flows.
 - AI replies provide a user-scoped Regenerate button.
-- `/save`, `/saved` and `/unsave` provide private notes.
+- `/save`, `/saved` and `/unsave` provide private notes; `/personal` and `/update` are also private-chat-only.
+- Bare argument-taking commands launch user/chat-scoped guided prompts; `/help` exposes interactive command buttons that dispatch through standard middleware and ask for missing arguments.
 
 #### 2. AI Service (`bot/ai.py`)
 - Regex intent routing, persona/mode customization, Groq primary model with fallback.
@@ -25,6 +26,8 @@ This is a **high-power, modular Telegram bot** built with python-telegram-bot 22
 - Canonical identity and creator attribution are system-level facts; runtime version supersedes historical claims.
 - Current Telegram chat title/type are injected as untrusted metadata; stale identity answers are filtered from history.
 - Saved user profiles are injected into private-chat AI requests only, never group-chat requests.
+- `/personal` and `/update` reject non-private chats, including missing chat context.
+- Image generation downloads and validates the provider image before uploading bytes to Telegram.
 
 #### 3. Store Facade (`bot/store.py`)
 - Supabase PostgreSQL backend with RLS and service-role-only private data access.
@@ -45,11 +48,11 @@ This is a **high-power, modular Telegram bot** built with python-telegram-bot 22
 
 ## Release and Version Enforcement
 
-- Current application version: **2.6.6**, defined in `bot/version.py`.
+- Current application version: **2.6.7**, defined in `bot/version.py`.
 - Every change merged into `main`, including docs-only and config-only changes, must increment MAJOR.MINOR.PATCH and update release notes.
 - `CHANGELOG.md` and `README.md` must be updated in the same release.
 - Render runs `python scripts/check_version_bump.py` before installing dependencies.
 - When the checkout lacks first-parent history or a configured remote, the checker fetches the canonical GitHub HTTPS repository URL and reads the first-parent version from `FETCH_HEAD`.
 - The gate rejects missing, malformed, unchanged, downgraded or unverifiable versions.
 - Release PRs must be squash-merged into `main`.
-- Apply `supabase/migrations/20261223_02_chat_scoped_ai_history.sql` before deploying 2.6.6.
+- Apply `supabase/migrations/20261223_02_chat_scoped_ai_history.sql` before deploying 2.6.6. Release 2.6.7 requires no additional database migration.
