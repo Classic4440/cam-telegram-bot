@@ -4,7 +4,7 @@ A modular Telegram bot built with Python, python-telegram-bot, Groq AI and Supab
 
 ## Current release
 
-- **Application version:** 2.6.3
+- **Application version:** 2.6.4
 - **Version source of truth:** `bot/version.py`
 - **Production service:** https://cam-telegram-bot.onrender.com
 - **Canonical repository:** https://github.com/Classic4440/cam-telegram-bot
@@ -27,15 +27,15 @@ Every release change set must update together:
 
 ### Deployment enforcement
 
-The Render Build Command must be:
+The Render Build Command is:
 
 ```sh
 python scripts/check_version_bump.py && pip install -r requirements.txt
 ```
 
-The checker compares the release commit's version with its first parent. It fails the build if the version is unchanged, lower, malformed, or cannot be verified. Release changes must be squash-merged into one commit so the gate compares the complete release against the previous release.
+The checker compares the release commit's version with its first parent. If Render provides a shallow Git checkout, it fetches additional history before comparison. It fails the build if the version is unchanged, lower, malformed, or cannot be verified.
 
-**One-time Render setting:** update the existing service's Build Command in the Render dashboard to the command above. `render.yaml` is updated too, but an existing manually configured Render service does not automatically adopt it unless it is managed by a Blueprint. Until the dashboard setting is changed, the checker is in the repository but is not yet enforced by the live service.
+Release changes must be squash-merged into one commit so the gate compares the complete release against the previous release. The existing Render service has this Build Command configured; `render.yaml` also carries the same command for declarative configuration.
 
 ## Required release workflow
 
