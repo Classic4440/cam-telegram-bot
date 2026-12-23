@@ -49,7 +49,7 @@ This is a **high-power, modular Telegram bot** built with python-telegram-bot 22
 
 ## Release and Version Enforcement
 
-- Current application version: **2.7.0**, defined in `bot/version.py`.
+- Current application version: **2.8.0**, defined in `bot/version.py`.
 - Every change merged into `main`, including docs-only and config-only changes, must increment MAJOR.MINOR.PATCH and update release notes.
 - `CHANGELOG.md` and `README.md` must be updated in the same release.
 - Render runs `python scripts/check_version_bump.py` before installing dependencies.
@@ -57,3 +57,16 @@ This is a **high-power, modular Telegram bot** built with python-telegram-bot 22
 - The gate rejects missing, malformed, unchanged, downgraded or unverifiable versions.
 - Release PRs must be squash-merged into `main`.
 - Apply `supabase/migrations/20261223_02_chat_scoped_ai_history.sql` before deploying 2.6.6. Releases 2.6.7–2.7.0 require no additional database migration. Group moderation tracks up to 200 observed message IDs per chat in process memory and resets on restart. Telegram does not expose arbitrary chat history to bots, so whole-chat deletion is unsupported. Bulk deletion is capped at 100 messages, enforces a 48-hour age limit, and revalidates the requesting administrator and the bot's Delete Messages permission.
+
+
+## Wake-word and presence routing (2.8.0)
+
+- `bot/conversation.py` recognizes wake phrases at the beginning of messages (Cam, Hey Cam, Yo Cam, Yoo Cam, Okay Cam, Hi Cam), bot @mentions and replies to Cam.
+- A fast-model intent classifier emits a strict JSON decision: registered command, chat, clarification or ignore. Command names are validated against the live command registry; arbitrary code and unregistered actions are never dispatched.
+- Natural-language commands use `dispatch_command`, preserving command middleware, rate limits, handler-level authorization and destructive-action confirmation.
+- Private chats remain ordinary conversational by default; explicit wake phrases activate action classification.
+- Group AI presence defaults to quiet. Unaddressed group messages are ignored. Admins can use `/cam_mode` to select muted, quiet, selective or social behavior. Muted mode suppresses natural-language AI replies; slash commands remain separately available.
+- Selective mode considers questions explicitly mentioning Cam. Social mode considers question-like messages through the intent classifier, ignores irrelevant messages, prevents undirected command execution and applies a three-minute per-chat response throttle.
+- Group presence mode is currently held in process chat state and resets on service restart. Durable per-chat settings are a follow-up; do not describe these settings as persistent.
+- Channel posts are handled only when a wake phrase or bot mention is present. Channel replies are conversational only; privileged action dispatch is intentionally disabled because channel-post updates do not reliably identify the human publisher.
+- Pollinations image generation supports the documented authenticated `gen.pollinations.ai/image` endpoint when `POLLINATIONS_API_KEY` is configured. Without it, the bot uses the unauthenticated Classic endpoint, which is subject to provider limits. HTTP status and sanitized provider error details are logged.
