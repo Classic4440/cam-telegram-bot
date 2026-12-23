@@ -123,7 +123,7 @@ def detect_mode(text: str) -> str:
 def collapse_repeated_command_mentions(text: str) -> str:
     """Collapse accidental comma-separated repetitions of the same slash command."""
     repeated = re.compile(
-        r"(?i)(?P<command>/[a-z][a-z0-9_]{0,31})(?:\\s*,\\s*(?P=command)){2,}"
+        r"(?i)(?P<command>/[a-z][a-z0-9_]{0,31})(?:\s*,\s*(?P=command)){2,}"
     )
     return repeated.sub(lambda match: match.group("command"), text)
 
