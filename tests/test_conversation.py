@@ -103,3 +103,12 @@ def test_group_mode_uses_per_chat_bot_settings():
         bot_data={"cam_presence_by_chat": {"-100": {"mode": "muted"}}},
     )
     assert group_mode(context, -100) == "muted"
+
+
+def test_private_plain_chat_does_not_require_wake_phrase():
+    considered, text, addressed = should_consider_group_message(
+        _update("Just saying hello", chat_type="private"), _context()
+    )
+    assert considered is True
+    assert text == "Just saying hello"
+    assert addressed is False
