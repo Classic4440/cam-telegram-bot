@@ -8,7 +8,7 @@
 - Make groups quiet by default: Cam only responds to direct wake phrases, @mentions and replies to Cam.
 - Add admin-controlled group presence modes: muted, quiet, selective and social. Social mode considers question-like messages through an AI relevance gate and is throttled to one possible response per three minutes.
 - Add channel-post handling that remains silent unless the post explicitly addresses Cam.
-- Add /cam_mode with inline controls and administrator verification.
+- Add /cam_mode with inline controls and administrator verification; channel admins can configure Muted/Quiet from private chat using /cam_mode @channelusername.
 - Improve Pollinations image error diagnostics, return actionable messages for authentication, balance, rate-limit and policy errors, and support the optional POLLINATIONS_API_KEY for the authenticated generation endpoint.
 - Add regression tests for wake phrases, quiet/muted group behavior, selective/social mode routing and command allow-list enforcement.
 - Group presence selections are currently held in process chat state and reset when the service restarts; persistent group settings are a follow-up item. Channel posts are wake/mention-only and do not execute privileged actions because Telegram channel-post updates do not reliably identify the human actor.
