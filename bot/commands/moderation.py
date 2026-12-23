@@ -92,14 +92,31 @@ async def request_bulk_delete(
     context: ContextTypes.DEFAULT_TYPE,
     args: list[str],
 ) -> None:
-    """Preview a bounded set of recent messages and ask the requester to confirm."""
-    count, error = parse_delete_count(args)
-    if error:
-        await safe_reply(update, error)
-        return
+    """Show count presets or preview a bounded set of messages for confirmation."""
     permission_error = await _permission_error(update, context)
     if permission_error:
         await safe_reply(update, permission_error)
+        return
+    if not args:
+        user = update.effective_user
+        if user is None:
+            return
+        keyboard = InlineKeyboardMarkup([
+            [InlineKeyboardButton("Last 5", callback_data=f"purge:select:5:{user.id}"),
+             InlineKeyboardButton("Last 10", callback_data=f"purge:select:10:{user.id}")],
+            [InlineKeyboardButton("Last 20", callback_data=f"purge:select:20:{user.id}"),
+             InlineKeyboardButton("Last 50", callback_data=f"purge:select:50:{user.id}")],
+            [InlineKeyboardButton("Last 100", callback_data=f"purge:select:100:{user.id}")],
+        ])
+        await safe_reply(
+            update,
+            "Choose how many recently observed messages to remove. I will preview the targets before deleting anything.",
+            reply_markup=keyboard,
+        )
+        return
+    count, error = parse_delete_count(args)
+    if error:
+        await safe_reply(update, error)
         return
 
     message = update.effective_message
@@ -145,13 +162,13 @@ async def request_bulk_delete(
     )
 
 
-@register("purge", prompt="How many recent messages should I remove? Send a number from 1 to 100.")
+@register("purge")
 async def cmd_purge(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Preview and confirm deletion of a number of recent group messages."""
     await request_bulk_delete(update, context, list(getattr(context, "args", []) or []))
 
 
-@register("clear", prompt="How many recent messages should I clear? Send a number from 1 to 100. Whole-chat history clearing is not supported by Telegram.")
+@register("clear")
 async def cmd_clear(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     """Clear a selected number of recent tracked group messages."""
     await request_bulk_delete(update, context, list(getattr(context, "args", []) or []))
@@ -169,7 +186,18 @@ async def handle_bulk_delete_callback(
     chat = update.effective_chat
     if query is None or user is None or chat is None:
         return
-    action, _, owner_text = payload.partition(":")
+    parts = payload.split(":")
+    action = parts[0] if parts else ""
+    if action == "select":
+        if len(parts) != 3 or not parts[2].isdigit() or int(parts[2]) != user.id:
+            return
+        count_text = parts[1]
+        if not count_text.isdigit() or not 1 <= int(count_text) <= _MAX_BULK_DELETE:
+            await query.edit_message_text("That message count is not supported.")
+            return
+        await request_bulk_delete(update, context, [count_text])
+        return
+    owner_text = parts[1] if len(parts) == 2 else ""
     if not owner_text.isdigit() or int(owner_text) != user.id:
         # The central callback dispatcher has already acknowledged this callback query.
         return
@@ -219,6 +247,10 @@ async def track_recent_message(update: Update, context: ContextTypes.DEFAULT_TYP
     message = update.effective_message
     chat = update.effective_chat
     if message is None or chat is None or chat.type not in {"group", "supergroup"}:
+        return
+    # Slash commands are control messages, not deletion targets.
+    text = getattr(message, "text", None) or getattr(message, "caption", None) or ""
+    if text.lstrip().startswith("/"):
         return
     records = context.chat_data.setdefault("recent_messages", [])
     if records and records[-1].get("message_id") == message.message_id:
