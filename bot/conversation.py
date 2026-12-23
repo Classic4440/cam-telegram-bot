@@ -133,7 +133,7 @@ def should_consider_group_message(update: Update, context) -> tuple[bool, str, b
     if mode == "social" and "?" in raw:
         last = float(context.chat_data.get("cam_last_social_reply", 0))
         if time.time() - last >= 180:
-            return True, raw, False
+            return True, raw, True
     return False, raw, False
 
 
