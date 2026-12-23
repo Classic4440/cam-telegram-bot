@@ -5,8 +5,6 @@ A modular Telegram bot built with Python, python-telegram-bot, Groq AI and Supab
 ## Current release
 
 - **Application version:** 2.8.1
-
-- **Application version:** 2.8.0
 - **Version source of truth:** `bot/version.py`
 - **Production service:** https://cam-telegram-bot.onrender.com
 - **Canonical repository:** https://github.com/Classic4440/cam-telegram-bot
