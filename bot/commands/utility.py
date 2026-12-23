@@ -120,20 +120,38 @@ async def _schedule_reminder(
 ) -> bool:
     job_queue = context.job_queue
     chat = update.effective_chat
-    if job_queue is None or chat is None:
+    user = update.effective_user
+    if job_queue is None or chat is None or user is None:
         await safe_reply(update, "❌ Reminders are unavailable right now. Please try again later.")
+        return False
+
+    state = get_state(context)
+    try:
+        reminder_id = await state.store.add_reminder(
+            user.id,
+            chat.id,
+            message,
+            due.astimezone(utc_timezone.utc).timestamp(),
+        )
+    except PersistenceFailure:
+        logger.exception("Could not persist reminder for user %s", user.id)
+        await safe_reply(
+            update,
+            "❌ I couldn't save that reminder. Supabase is unavailable, so no reminder was scheduled. Please try again.",
+        )
         return False
 
     job_queue.run_once(
         _send_reminder,
-        when=due.astimezone(utc_timezone.utc),
-        data={"chat_id": chat.id, "message": message},
+        when=max(0.0, (due.astimezone(utc_timezone.utc) - datetime.now(utc_timezone.utc)).total_seconds()),
+        data={"reminder_id": reminder_id, "chat_id": chat.id, "message": message},
     )
     local_due = due.astimezone(get_zone(timezone_name))
+    persistence_note = "" if state.store.durable else "\n⚠️ This reminder is only stored in this running process."
     await safe_reply(
         update,
         f"✅ Reminder set for {local_due.strftime('%Y-%m-%d %H:%M %Z')} ({timezone_name})"
-        f"\n📝 Message: {message}",
+        f"\n📝 Message: {message}{persistence_note}",
     )
     return True
 
@@ -314,14 +332,56 @@ def build_reminder_conversation_handler() -> ConversationHandler:
 
 
 async def _send_reminder(context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Deliver a scheduled reminder."""
+    """Deliver a reminder and mark its durable record as sent."""
     job = context.job
     if job is None:
         raise RuntimeError("Reminder callback ran without a scheduled job")
-    await context.bot.send_message(
-        chat_id=job.data["chat_id"],
-        text=f"⏰ Reminder: {job.data['message']}",
-    )
+    try:
+        await context.bot.send_message(
+            chat_id=job.data["chat_id"],
+            text=f"⏰ Reminder: {job.data['message']}",
+        )
+    except Exception:
+        logger.exception("Reminder delivery failed; its durable record remains pending")
+        return
+
+    reminder_id = job.data.get("reminder_id")
+    store = context.bot_data.get("store")
+    if reminder_id is not None and store is not None:
+        try:
+            await store.mark_reminder_sent(int(reminder_id))
+        except PersistenceFailure:
+            logger.exception("Reminder %s was delivered but could not be marked sent", reminder_id)
+
+
+async def restore_pending_reminders(job_queue, store) -> int:
+    """Restore unsent reminders from Supabase after each process start."""
+    try:
+        pending = await store.pending_reminders()
+    except PersistenceFailure:
+        logger.exception("Could not restore pending reminders from Supabase")
+        return 0
+
+    now_ts = datetime.now(utc_timezone.utc).timestamp()
+    restored = 0
+    for reminder in pending:
+        try:
+            due_ts = float(reminder["due_ts"])
+            reminder_id = int(reminder["id"])
+            chat_id = int(reminder["chat_id"])
+            message = str(reminder["text"])
+        except (KeyError, TypeError, ValueError):
+            logger.exception("Skipping malformed pending reminder row")
+            continue
+        job_queue.run_once(
+            _send_reminder,
+            when=max(0.0, due_ts - now_ts),
+            data={"reminder_id": reminder_id, "chat_id": chat_id, "message": message},
+        )
+        restored += 1
+
+    logger.info("Restored %d pending reminder(s) from Supabase", restored)
+    return restored
 
 
 @register("time")
