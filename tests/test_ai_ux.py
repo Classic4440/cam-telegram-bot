@@ -250,3 +250,41 @@ def test_repeated_slash_command_mentions_are_collapsed() -> None:
 def test_distinct_command_mentions_are_preserved() -> None:
     text = "Use /help, /timezone, and /remind."
     assert collapse_repeated_command_mentions(text) == text
+
+
+def test_group_chat_history_and_ai_context_are_chat_scoped_without_private_profile() -> None:
+    async def run() -> None:
+        calls = []
+
+        class FakeAI:
+            async def chat(self, text, history, **kwargs):
+                calls.append((text, history, kwargs))
+                return ChatResult(text="Group-aware answer", mode="chat", model="test-model")
+
+        state = _state(FakeAI())
+        context = SimpleNamespace(
+            application=SimpleNamespace(bot_data={"state": state}), user_data={}
+        )
+        async def reply_text(text, **kwargs):
+            return SimpleNamespace(message_id=900)
+
+        message = SimpleNamespace(text="Who am I?", reply_text=reply_text)
+        update = SimpleNamespace(
+            message=message,
+            effective_message=message,
+            effective_user=SimpleNamespace(id=42),
+            effective_chat=SimpleNamespace(id=-100123, type="supergroup", title="CAM HQ", username=None),
+        )
+        await handle_user_text(update, context, message.text)
+
+        assert calls[0][2]["chat_context"] == {
+            "type": "supergroup", "title": "CAM HQ", "username": ""
+        }
+        assert calls[0][2]["include_profile"] is False
+        assert await state.store.load_history(42, 10, chat_id=-100123) == [
+            {"role": "user", "content": "Who am I?"},
+            {"role": "assistant", "content": "Group-aware answer"},
+        ]
+        assert await state.store.load_history(42, 10, chat_id=42) == []
+
+    asyncio.run(run())
