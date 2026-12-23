@@ -1,6 +1,6 @@
 """Application version and release notes."""
 
-__version__ = "2.8.0"
+__version__ = "2.8.1"
 
 RELEASE_NOTES = (
     "Adds wake-word natural-language action routing through the registered command system, "
