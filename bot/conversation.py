@@ -130,7 +130,9 @@ def should_consider_group_message(update: Update, context) -> tuple[bool, str, b
         return False, normalized, direct
     if direct:
         return True, normalized, True
-    if mode == "selective" and "?" in raw and re.search(r"\\bcam\\b", raw, re.I):\n        return True, raw, True\n    if mode == "social" and "?" in raw:
+    if mode == "selective" and "?" in raw and re.search(r"\bcam\b", raw, re.I):
+        return True, raw, True
+    if mode == "social" and "?" in raw:
         last = float(context.chat_data.get("cam_last_social_reply", 0))
         if time.time() - last >= 180:
             return True, raw, True
