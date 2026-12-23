@@ -65,13 +65,15 @@ def is_direct_address(update: Update, context) -> tuple[bool, str]:
     return wake or mention or replied, clean if wake else raw
 
 
-def _mode_keyboard(chat_id: int, owner_id: int) -> InlineKeyboardMarkup:
+def _mode_keyboard(chat_id: int, owner_id: int, is_channel: bool = False) -> InlineKeyboardMarkup:
     rows = [
         [InlineKeyboardButton("🔇 Muted", callback_data=f"cam_mode:muted:{owner_id}:{chat_id}"),
          InlineKeyboardButton("Quiet", callback_data=f"cam_mode:quiet:{owner_id}:{chat_id}")],
         [InlineKeyboardButton("Selective", callback_data=f"cam_mode:selective:{owner_id}:{chat_id}"),
          InlineKeyboardButton("Social", callback_data=f"cam_mode:social:{owner_id}:{chat_id}")],
     ]
+    if is_channel:
+        rows = rows[:1]
     return InlineKeyboardMarkup(rows)
 
 
@@ -105,7 +107,7 @@ async def cam_mode(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await message.reply_text(
         f"Cam's current mode in {target.title or 'this chat'}: {current}.\n\n"
         + "\n".join(f"• {name}: {_MODE_HELP[name]}" for name in _MODES),
-        reply_markup=_mode_keyboard(target.id, user.id),
+        reply_markup=_mode_keyboard(target.id, user.id, target.type == "channel"),
     )
 
 
@@ -120,6 +122,10 @@ async def set_cam_mode(update: Update, context: ContextTypes.DEFAULT_TYPE, paylo
         return
     target_chat_id = int(target_text)
     try:
+        target_chat = await context.bot.get_chat(target_chat_id)
+        if target_chat.type == "channel" and mode not in {"muted", "quiet"}:
+            await query.answer("Channels support only Muted and Quiet modes.", show_alert=True)
+            return
         member = await context.bot.get_chat_member(target_chat_id, user.id)
     except TelegramError:
         await query.answer("Could not verify your admin permissions in that chat.", show_alert=True)
