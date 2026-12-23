@@ -1,9 +1,9 @@
 """Application version and release notes."""
 
-__version__ = "2.6.4"
+__version__ = "2.6.5"
 
 RELEASE_NOTES = (
-    "Fixed the Render version gate for shallow Git checkouts by deepening repository history "
-    "before reading the first-parent version. Updated release documentation and deployment "
-    "verification guidance. Retains all features from 2.6.3."
+    "Fixed Render's version-gate history fetch to use the canonical HTTPS GitHub repository URL "
+    "instead of assuming an origin remote exists. Updated release documentation and build "
+    "verification instructions. Retains all features from 2.6.4."
 )

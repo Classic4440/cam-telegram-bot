@@ -4,7 +4,7 @@ A modular Telegram bot built with Python, python-telegram-bot, Groq AI and Supab
 
 ## Current release
 
-- **Application version:** 2.6.4
+- **Application version:** 2.6.5
 - **Version source of truth:** `bot/version.py`
 - **Production service:** https://cam-telegram-bot.onrender.com
 - **Canonical repository:** https://github.com/Classic4440/cam-telegram-bot
@@ -33,7 +33,7 @@ The Render Build Command is:
 python scripts/check_version_bump.py && pip install -r requirements.txt
 ```
 
-The checker compares the release commit's version with its first parent. If Render provides a shallow Git checkout, it fetches additional history before comparison. It fails the build if the version is unchanged, lower, malformed, or cannot be verified.
+The checker compares the release commit's version with its first parent. If Render provides a shallow checkout without a configured remote, it fetches history directly from the canonical GitHub HTTPS URL. It fails if the version is unchanged, lower, malformed, or cannot be verified.
 
 Release changes must be squash-merged into one commit so the gate compares the complete release against the previous release. The existing Render service has this Build Command configured; `render.yaml` also carries the same command for declarative configuration.
 

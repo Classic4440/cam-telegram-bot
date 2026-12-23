@@ -96,13 +96,13 @@
 ---
 
 **Last Updated**: 2026-12-23
-**Status**: Active maintenance; release version 2.6.4.
+**Status**: Active maintenance; release version 2.6.5.
 
 ## Mandatory Versioned Release Rules
 
 1. Every change merged into `main` MUST increment `bot/version.py::__version__` using MAJOR.MINOR.PATCH. This includes code, tests, dependencies, configuration, documentation-only changes and maintenance.
 2. Update `RELEASE_NOTES` in `bot/version.py`, add a dated entry to `CHANGELOG.md`, and update `README.md` in the same release change set.
-3. Render must execute `python scripts/check_version_bump.py` before dependency installation. The checker must deepen shallow Git history when needed, then compare the current version with the first parent.
+3. Render must execute `python scripts/check_version_bump.py` before dependency installation. The checker must fetch missing history directly from the canonical HTTPS GitHub URL; it must not assume an `origin` remote exists.
 4. A missing, malformed, unchanged, downgraded or unverifiable version fails the build.
 5. Merge each complete release as one squash commit. Do not fast-forward a multi-commit release branch because the build gate compares the release commit with its first parent.
 6. Never report a deployment as live until Render reports `live` and runtime startup is verified. Record application version, commit SHA, deployment ID and test evidence.
