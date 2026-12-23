@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.6.8] - 2026-12-23
+
+- Extend `/delete` to accept a message count while preserving reply-to-delete behavior.
+- Add `/purge` and `/clear` with guided count prompts, a preview and explicit confirmation/cancellation.
+- Track a bounded set of recent group messages delivered to the bot; bulk actions exclude the invoking command, enforce the 48-hour Telegram limit, and re-check administrator permissions at confirmation.
+- Explicitly reject whole-chat history deletion because Telegram Bot API does not expose arbitrary message history.
+- Add tests for count parsing and recent-message selection.
+
+
 All notable changes are documented here. Every change merged into main must increment the application version in bot/version.py.
 
 ## [2.6.7] - 2026-12-23

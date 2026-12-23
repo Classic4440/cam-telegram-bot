@@ -16,6 +16,7 @@ from bot.commands.utility import build_reminder_conversation_handler, restore_pe
 from bot.config import Settings
 from bot.content import ContentLibrary
 from bot.handlers import handle_audio, handle_image, handle_message, handle_voice
+from bot.handlers.message_tracker import track_message
 from bot.logging_setup import setup_logging
 from bot.registry import REGISTRY, build_handlers, discover
 from bot.security import TokenBucketLimiter
@@ -169,6 +170,8 @@ async def main() -> None:
         content_lib=content_library,
     )
 
+    # Track messages before command handlers so bulk moderation can select recent updates.
+    application.add_handler(MessageHandler(filters.ALL, track_message), group=-1)
     application.add_handler(build_reminder_conversation_handler())
     for handler in build_handlers():
         application.add_handler(handler)
