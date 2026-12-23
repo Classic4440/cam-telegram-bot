@@ -121,11 +121,7 @@ async def cmd_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         await _delete_replied_message(update, context)
         return
 
-    await safe_reply(
-        update,
-        "Choose a target by replying with /delete, or remove recent messages with /delete 5. "
-        "Bulk deletion always shows a confirmation first.",
-    )
+    await request_bulk_delete(update, context, [])
 
 
 def is_natural_delete_request(text: str) -> bool:
