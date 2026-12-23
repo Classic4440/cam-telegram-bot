@@ -104,9 +104,10 @@ async def cam_mode(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await safe_reply(update, "Only chat administrators can change Cam's conversation mode.")
         return
     current = group_mode(context, target.id)
+    available_modes = ("muted", "quiet") if target.type == "channel" else _MODES
     await message.reply_text(
         f"Cam's current mode in {target.title or 'this chat'}: {current}.\n\n"
-        + "\n".join(f"• {name}: {_MODE_HELP[name]}" for name in _MODES),
+        + "\n".join(f"• {name}: {_MODE_HELP[name]}" for name in available_modes),
         reply_markup=_mode_keyboard(target.id, user.id, target.type == "channel"),
     )
 
