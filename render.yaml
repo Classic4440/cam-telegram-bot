@@ -3,7 +3,7 @@ services:
     name: cam-telegram-bot
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements.txt
+    buildCommand: python scripts/check_version_bump.py && pip install -r requirements.txt
     startCommand: python app.py
     envVars:
       - key: TELEGRAM_TOKEN
