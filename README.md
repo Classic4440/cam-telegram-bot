@@ -64,7 +64,8 @@ Do not deploy intermediate commits from a release branch. Do not claim tests or 
 - Telegram's native bot-command menu sends a selected command immediately; the Bot API does not let a bot place arbitrary text into the user's composer. Bare argument-taking commands now start a guided prompt instead of stopping at a usage error.
 - `/help` category listings provide interactive command buttons. Selecting one runs the command inside the bot and asks for missing details where needed.
 - Pending command input is scoped to the initiating Telegram user and chat; the next text message is consumed as that command's arguments.
-- `/personal`, `/update`, `/save`, `/saved` and `/unsave` are private-chat-only. The bot fails closed when the chat type is unavailable.\n- `/saved` shows an interactive list of your latest 10 notes with Open and Delete actions. Deletion requires a separate confirmation; bare `/unsave` opens the same selector, while `/unsave <note_id>` remains supported.
+- `/personal`, `/update`, `/save`, `/saved` and `/unsave` are private-chat-only. The bot fails closed when the chat type is unavailable.
+- `/saved` shows an interactive list of your latest 10 notes with Open and Delete actions. Deletion requires a separate confirmation; bare `/unsave` opens the same selector, while `/unsave <note_id>` remains supported.
 - Image generation downloads and validates the provider's image bytes on the server, then uploads the file to Telegram; Telegram no longer has to fetch a third-party URL.
 
 ## Group moderation commands (2.6.9)
