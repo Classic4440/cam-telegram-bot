@@ -60,6 +60,7 @@ def test_ai_reply_offers_regenerate_and_callback_edits_response() -> None:
             message=message,
             effective_message=message,
             effective_user=SimpleNamespace(id=42),
+            effective_chat=SimpleNamespace(id=42, type="private", title=None, username=None),
         )
 
         await handle_user_text(update, context, message.text)
@@ -103,6 +104,7 @@ def test_ai_provider_failure_is_logged_and_returns_friendly_reply() -> None:
             message=message,
             effective_message=message,
             effective_user=SimpleNamespace(id=7),
+            effective_chat=SimpleNamespace(id=7, type="private", title=None, username=None),
         )
 
         await handle_user_text(update, context, message.text)
