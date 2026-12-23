@@ -17,7 +17,7 @@ This is a **high-power, modular Telegram bot** built with python-telegram-bot 22
 - `/timezone` stores an IANA timezone; `/time` and `/remind` use it.
 - `/remind` supports direct and two-step inline-cancelable flows.
 - AI replies provide a user-scoped Regenerate button.
-- `/save`, `/saved` and `/unsave` provide private notes; `/personal` and `/update` are also private-chat-only.
+- `/save`, `/saved` and `/unsave` provide private notes; `/saved` and bare `/unsave` expose owner-scoped inline Open/Delete actions with explicit delete confirmation. Explicit `/unsave <note_id>` remains available. `/personal` and `/update` are also private-chat-only.
 - Bare argument-taking commands launch user/chat-scoped guided prompts; `/help` exposes interactive command buttons that dispatch through standard middleware and ask for missing arguments.
 - Group cleanup: `/delete`, `/purge` and `/clear` open inline count presets (5, 10, 20, 50 and 100); typed counts and natural-language “delete last N” requests are supported. The bot previews tracked target messages and requires confirmation. Slash commands are excluded from the target index. Single-message reply deletion remains supported.
 
@@ -49,7 +49,7 @@ This is a **high-power, modular Telegram bot** built with python-telegram-bot 22
 
 ## Release and Version Enforcement
 
-- Current application version: **2.6.9**, defined in `bot/version.py`.
+- Current application version: **2.7.0**, defined in `bot/version.py`.
 - Every change merged into `main`, including docs-only and config-only changes, must increment MAJOR.MINOR.PATCH and update release notes.
 - `CHANGELOG.md` and `README.md` must be updated in the same release.
 - Render runs `python scripts/check_version_bump.py` before installing dependencies.
