@@ -2,6 +2,12 @@
 
 All notable changes are documented here. Every change merged into `main`, including documentation-only changes, must increment the application version in `bot/version.py`.
 
+## [2.6.5] - 2026-12-23
+
+- Fix the Render version gate to fetch first-parent history from the canonical HTTPS repository URL.
+- Remove dependency on an `origin` remote, which is not configured in Render's build checkout.
+- Update README and release documentation.
+
 ## [2.6.4] - 2026-12-23
 
 - Fix the Render version gate when the build starts from a shallow Git checkout.
