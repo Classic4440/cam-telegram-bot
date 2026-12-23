@@ -1,9 +1,8 @@
 """Application version and release notes."""
 
-__version__ = "2.6.7"
+__version__ = "2.6.8"
 
 RELEASE_NOTES = (
-    "Adds guided argument prompts and interactive help-command buttons; restricts saved profile "
-    "commands to private chats; downloads generated images before uploading them to Telegram; "
-    "and adds regression coverage for command routing, chat isolation and privacy."
+    "Adds interactive group cleanup with recent-message tracking, count presets, deletion previews, "
+    "explicit confirmation, administrator and bot-permission checks, and clear Telegram history limits."
 )
