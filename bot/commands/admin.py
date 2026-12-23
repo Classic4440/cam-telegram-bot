@@ -103,25 +103,8 @@ async def cmd_admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await safe_reply(update, response)
 
 
-@register("delete")
-async def cmd_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Delete a message by replying to it with /delete."""
-    message = update.message
-    chat = update.effective_chat
-    if (
-        message is None
-        or message.reply_to_message is None
-        or chat is None
-        or chat.type not in {"group", "supergroup"}
-    ):
-        await safe_reply(
-            update,
-            "Usage: reply to the message you want to remove with /delete.",
-        )
-        return
-
-    await _delete_replied_message(update, context)
-
+# Interactive deletion lives in bulk_delete.py. Keep the natural-language
+# reply-to-delete handler here for compatibility with the AI message router.
 
 def is_natural_delete_request(text: str) -> bool:
     """Recognize explicit natural-language requests to delete a message."""
