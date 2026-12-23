@@ -70,9 +70,9 @@ async def _show_notes(query, context, user_id: int) -> None:
         await query.edit_message_text("You have no saved notes. Save one with /save <note>.")
         return
     lines = [f"#{note['id']}: {str(note['body'])[:90]}" for note in notes[-10:]]
-    suffix = "" if store.durable else "\\n\\nDatabase unavailable; these results may be incomplete."
+    suffix = "" if store.durable else "\n\nDatabase unavailable; these results may be incomplete."
     await query.edit_message_text(
-        "Your saved notes:\\n" + "\\n".join(lines) + suffix,
+        "Your saved notes:\n" + "\n".join(lines) + suffix,
         reply_markup=_notes_keyboard(user_id, notes),
     )
 
@@ -102,9 +102,9 @@ async def list_saved_notes(update: Update, context: ContextTypes.DEFAULT_TYPE) -
         await message.reply_text("You have no saved notes yet. Save one with /save <note>." + suffix)
         return
     lines = [f"#{note['id']}: {str(note['body'])[:90]}" for note in notes[-10:]]
-    suffix = "" if store.durable else "\\n\\nDatabase unavailable; these results may be incomplete."
+    suffix = "" if store.durable else "\n\nDatabase unavailable; these results may be incomplete."
     await message.reply_text(
-        "Your saved notes:\\n" + "\\n".join(lines) + suffix,
+        "Your saved notes:\n" + "\n".join(lines) + suffix,
         reply_markup=_notes_keyboard(user.id, notes),
     )
 
@@ -147,14 +147,14 @@ async def handle_saved_callback(
 
     if action == "view":
         await query.edit_message_text(
-            f"Saved note #{note_id}\\n\\n{note['body']}",
+            f"Saved note #{note_id}\n\n{note['body']}",
             reply_markup=InlineKeyboardMarkup([[
                 InlineKeyboardButton("Back to notes", callback_data=f"saved:list:{user.id}")
             ]]),
         )
     elif action == "delete":
         await query.edit_message_text(
-            f"Delete saved note #{note_id}?\\n\\n{str(note['body'])[:180]}",
+            f"Delete saved note #{note_id}?\n\n{str(note['body'])[:180]}",
             reply_markup=InlineKeyboardMarkup([[
                 InlineKeyboardButton("Confirm delete", callback_data=f"saved:confirm:{user.id}:{note_id}"),
                 InlineKeyboardButton("Cancel", callback_data=f"saved:list:{user.id}"),
@@ -179,7 +179,7 @@ async def handle_saved_callback(
 
 @command(
     "unsave",
-    description="Delete one of your saved notes by its ID",
+    description="Choose and delete one of your saved private notes",
     category="Productivity",
     usage="/unsave <note_id>",
 )
