@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.8.1] - 2026-12-23
+
+- Fix channel-post handler registration for python-telegram-bot 22.8 by using `filters.UpdateType.CHANNEL_POST` instead of the removed constructor argument.
+- Keep the existing quiet-by-default group and channel presence behavior unchanged.
+
 ## [2.8.0] - 2026-12-23
 
 - Add Cam wake phrases including "Cam", "Hey Cam", "Yo Cam" and "Yoo Cam" at the start of a message.

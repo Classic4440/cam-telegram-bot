@@ -49,7 +49,7 @@ This is a **high-power, modular Telegram bot** built with python-telegram-bot 22
 
 ## Release and Version Enforcement
 
-- Current application version: **2.8.0**, defined in `bot/version.py`.
+- Current application version: **2.8.1**, defined in `bot/version.py`.
 - Every change merged into `main`, including docs-only and config-only changes, must increment MAJOR.MINOR.PATCH and update release notes.
 - `CHANGELOG.md` and `README.md` must be updated in the same release.
 - Render runs `python scripts/check_version_bump.py` before installing dependencies.
@@ -70,3 +70,8 @@ This is a **high-power, modular Telegram bot** built with python-telegram-bot 22
 - Group presence mode is currently held in process chat state and resets on service restart. Durable per-chat settings are a follow-up; do not describe these settings as persistent.
 - Channel posts are handled only when a wake phrase or bot mention is present. Channel admins can configure Muted or Quiet from private chat using `/cam_mode @channelusername`. Channel replies are conversational only; privileged action dispatch is intentionally disabled because channel-post updates do not reliably identify the human publisher.
 - Pollinations image generation supports the documented authenticated `gen.pollinations.ai/image` endpoint when `POLLINATIONS_API_KEY` is configured. Without it, the bot uses the unauthenticated Classic endpoint, which is subject to provider limits. HTTP status and sanitized provider error details are logged.
+
+
+## 2.8.1 compatibility fix
+
+- Register channel-post handling with `filters.UpdateType.CHANNEL_POST`, supported by python-telegram-bot 22.8. The previous `channel_post_updates` constructor argument is not supported by this version.
