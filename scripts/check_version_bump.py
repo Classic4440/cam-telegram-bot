@@ -10,6 +10,7 @@ from pathlib import Path
 
 VERSION_FILE = Path("bot/version.py")
 VERSION_PATTERN = re.compile(r"^\d+\.\d+\.\d+$")
+REPOSITORY_URL = "https://github.com/Classic4440/cam-telegram-bot.git"
 
 
 def read_version(source: str) -> tuple[int, int, int]:
@@ -25,26 +26,29 @@ def read_version(source: str) -> tuple[int, int, int]:
 
 
 def previous_version_source() -> str:
-    """Read the first-parent version, deepening Render's shallow checkout if required."""
+    """Read the first-parent version; Render checkouts may have no configured remote."""
     result = subprocess.run(
         ["git", "show", "HEAD^:bot/version.py"], capture_output=True, text=True
     )
     if result.returncode == 0:
         return result.stdout
 
-    # Render may clone only the deployment commit. Fetch enough history to expose
-    # the first parent, then retry. A failed fetch remains a hard failure.
+    # Render's build checkout does not guarantee an 'origin' remote. Fetch from
+    # the canonical HTTPS repository URL explicitly rather than relying on one.
     fetch = subprocess.run(
-        ["git", "fetch", "--deepen=2", "origin", "main"],
+        ["git", "fetch", "--no-tags", "--deepen=2", REPOSITORY_URL, "main"],
         capture_output=True,
         text=True,
     )
     if fetch.returncode != 0:
         detail = fetch.stderr.strip() or fetch.stdout.strip()
-        raise RuntimeError(f"could not deepen shallow Git history: {detail}")
+        raise RuntimeError(f"could not fetch canonical Git history: {detail}")
 
     result = subprocess.run(
-        ["git", "show", "HEAD^:bot/version.py"], check=True, capture_output=True, text=True
+        ["git", "show", "FETCH_HEAD^:bot/version.py"],
+        check=True,
+        capture_output=True,
+        text=True,
     )
     return result.stdout
 
