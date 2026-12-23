@@ -21,19 +21,22 @@ logger = logging.getLogger(__name__)
 _WEATHER_FORMAT = "%l:+%c+%t+(feels+like+%f),+humidity+%h,+wind+%w"
 
 
-def _download_generated_image(prompt: str) -> tuple[bytes, str]:
-    """Fetch and validate image bytes before uploading them to Telegram."""
-    image_url = (
-        f"https://image.pollinations.ai/prompt/{quote(prompt, safe='')}"
-        "?width=768&height=768&nologo=true"
-    )
-    request = Request(
-        image_url,
-        headers={"User-Agent": "cam-telegram-bot/2.6.7", "Accept": "image/*"},
-    )
-    with urlopen(request, timeout=90) as response:
-        content_type = response.headers.get("Content-Type", "").split(";", 1)[0].lower()
-        image_bytes = response.read(10 * 1024 * 1024 + 1)
+def _download_generated_image(prompt: str, api_key: str | None = None) -> tuple[bytes, str]:
+    """Fetch and validate generated image bytes using the documented Pollinations endpoint."""
+    endpoint = "https://gen.pollinations.ai/image/" if api_key else "https://image.pollinations.ai/prompt/"
+    image_url = f"{endpoint}{quote(prompt, safe='')}?width=768&height=768&nologo=true"
+    headers = {"User-Agent": "cam-telegram-bot/2.8.0", "Accept": "image/*"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    request = Request(image_url, headers=headers)
+    try:
+        with urlopen(request, timeout=120) as response:
+            content_type = response.headers.get("Content-Type", "").split(";", 1)[0].lower()
+            image_bytes = response.read(10 * 1024 * 1024 + 1)
+    except HTTPError as exc:
+        detail = exc.read(1200).decode("utf-8", errors="replace").replace("\n", " ")[:500]
+        logger.warning("Pollinations image request failed: status=%s body=%s", exc.code, detail)
+        raise
 
     if not image_bytes or len(image_bytes) > 10 * 1024 * 1024:
         raise ValueError("Image provider returned an empty or oversized file.")
@@ -58,13 +61,23 @@ async def image(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         return
 
     try:
-        image_bytes, filename = await asyncio.to_thread(_download_generated_image, prompt)
-    except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
-        logger.warning("Image generation provider failed (%s)", type(exc).__name__)
-        await reply_ai(
-            message,
-            "Image generation is temporarily unavailable. Please wait a little and try again.",
+        image_bytes, filename = await asyncio.to_thread(
+            _download_generated_image, prompt, get_state(context).settings.pollinations_api_key
         )
+    except HTTPError as exc:
+        if exc.code in {401, 402, 403}:
+            user_message = "The image provider rejected its API credentials or has no available generation balance. The bot owner needs to check POLLINATIONS_API_KEY and its balance."
+        elif exc.code == 429:
+            user_message = "The image provider is rate-limiting requests. Please wait before generating another image."
+        elif exc.code == 422:
+            user_message = "The image provider rejected that prompt under its content rules. Try changing the description."
+        else:
+            user_message = f"The image provider returned HTTP {exc.code}. Please try again later."
+        await reply_ai(message, user_message)
+        return
+    except (URLError, TimeoutError, OSError, ValueError) as exc:
+        logger.warning("Image generation provider failed (%s)", type(exc).__name__)
+        await reply_ai(message, "The image provider could not complete the request. Please try again shortly.")
         return
 
     try:
