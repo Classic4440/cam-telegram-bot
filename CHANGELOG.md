@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.7.0] - 2026-12-23
+
+- Turn `/saved` into an interactive private-note browser with Open and Delete actions for the latest 10 notes.
+- Add a confirmation step before deleting a note from the inline menu, with Cancel and Back-to-list actions.
+- Make bare `/unsave` open the same selector instead of requiring users to find and type a note ID.
+- Preserve explicit `/unsave <note_id>` for users who prefer direct command syntax.
+- Re-check note ownership by loading the requesting user's notes before every view or delete action; callbacks are private-chat-only and user-scoped.
+- Add regression coverage for owner-scoped note selection buttons.
+- No database migration required.
+
+
+
 ## [2.6.9] - 2026-12-23
 
 - Add inline count-selection buttons to bare `/delete`, `/purge` and `/clear` commands (5, 10, 20, 50 and 100).
