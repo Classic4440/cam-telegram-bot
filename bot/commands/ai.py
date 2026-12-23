@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from io import BytesIO
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
@@ -20,6 +21,29 @@ logger = logging.getLogger(__name__)
 _WEATHER_FORMAT = "%l:+%c+%t+(feels+like+%f),+humidity+%h,+wind+%w"
 
 
+def _download_generated_image(prompt: str) -> tuple[bytes, str]:
+    """Fetch and validate image bytes before uploading them to Telegram."""
+    image_url = (
+        f"https://image.pollinations.ai/prompt/{quote(prompt, safe='')}"
+        "?width=768&height=768&nologo=true"
+    )
+    request = Request(
+        image_url,
+        headers={"User-Agent": "cam-telegram-bot/2.6.7", "Accept": "image/*"},
+    )
+    with urlopen(request, timeout=90) as response:
+        content_type = response.headers.get("Content-Type", "").split(";", 1)[0].lower()
+        image_bytes = response.read(10 * 1024 * 1024 + 1)
+
+    if not image_bytes or len(image_bytes) > 10 * 1024 * 1024:
+        raise ValueError("Image provider returned an empty or oversized file.")
+    if image_bytes.startswith(b"\\xff\\xd8\\xff"):
+        return image_bytes, "cam-generated.jpg"
+    if image_bytes.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+        return image_bytes, "cam-generated.png"
+    raise ValueError(f"Image provider returned an unsupported file type ({content_type or 'unknown'}).")
+
+
 @command("image", description="Generate an image from a text prompt", category="AI", usage="/image <prompt>")
 async def image(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     message = update.effective_message
@@ -33,16 +57,27 @@ async def image(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await reply_ai(message, "Please keep image prompts under 1,000 characters.")
         return
 
-    image_url = f"https://image.pollinations.ai/prompt/{quote(prompt, safe='')}?width=1024&height=1024&nologo=true"
     try:
+        image_bytes, filename = await asyncio.to_thread(_download_generated_image, prompt)
+    except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
+        logger.warning("Image generation provider failed (%s)", type(exc).__name__)
+        await reply_ai(
+            message,
+            "Image generation is temporarily unavailable. Please wait a little and try again.",
+        )
+        return
+
+    try:
+        photo = BytesIO(image_bytes)
+        photo.name = filename
         await message.reply_photo(
-            photo=image_url,
+            photo=photo,
             caption=markdown_to_html(f"Image prompt: {prompt[:900]}"),
             parse_mode="HTML",
         )
     except TelegramError:
-        logger.exception("Telegram could not send the generated image")
-        await reply_ai(message, "I couldn't send that image. Please try another prompt.")
+        logger.exception("Telegram could not upload the generated image bytes")
+        await reply_ai(message, "The image was generated, but Telegram could not upload it. Please try again.")
 
 
 def _fetch_weather(city: str) -> str:
