@@ -180,7 +180,9 @@ async def main() -> None:
     application.add_handler(MessageHandler(filters.AUDIO, handle_audio))
     application.add_handler(MessageHandler(filters.VOICE, handle_voice))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
-    application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_channel_post, channel_post_updates=True))
+    application.add_handler(
+        MessageHandler(filters.UpdateType.CHANNEL_POST & filters.TEXT & ~filters.COMMAND, handle_channel_post)
+    )
 
     stop_event = asyncio.Event()
     loop = asyncio.get_running_loop()
