@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.6.6] - 2026-12-23
+
+- Establish Cam's canonical identity and DanielMac creator attribution in the AI system prompt.
+- Inject current Telegram chat type and title as runtime context.
+- Filter obsolete bot self-descriptions and false creator claims from prior assistant history.
+- Partition AI conversation history by Telegram user and chat; add an additive Supabase migration.
+- Prevent private saved user profiles from being included in group-chat AI prompts.
+- Add regression tests for identity, stale-history filtering, chat isolation and group profile privacy.
+
+
 All notable changes are documented here. Every change merged into `main`, including documentation-only changes, must increment the application version in `bot/version.py`.
 
 ## [2.6.5] - 2026-12-23
