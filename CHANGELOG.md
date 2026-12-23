@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.8.0] - 2026-12-23
+
+- Add Cam wake phrases including "Cam", "Hey Cam", "Yo Cam" and "Yoo Cam" at the start of a message.
+- Add AI intent classification that can route natural-language requests to exact registered commands and their existing validation, permission and confirmation handlers.
+- Keep normal private chat conversational; explicit wake phrases enable action routing.
+- Make groups quiet by default: Cam only responds to direct wake phrases, @mentions and replies to Cam.
+- Add admin-controlled group presence modes: muted, quiet, selective and social. Social mode considers question-like messages through an AI relevance gate and is throttled to one possible response per three minutes.
+- Add channel-post handling that remains silent unless the post explicitly addresses Cam.
+- Add /cam_mode with inline controls and administrator verification; channel admins can configure Muted/Quiet from private chat using /cam_mode @channelusername.
+- Improve Pollinations image error diagnostics, return actionable messages for authentication, balance, rate-limit and policy errors, and support the optional POLLINATIONS_API_KEY for the authenticated generation endpoint.
+- Add regression tests for wake phrases, quiet/muted group behavior, selective/social mode routing and command allow-list enforcement.
+- Group presence selections are currently held in process chat state and reset when the service restarts; persistent group settings are a follow-up item. Channel posts are wake/mention-only and do not execute privileged actions because Telegram channel-post updates do not reliably identify the human actor.
+- No database migration required.
+
 ## [2.7.0] - 2026-12-23
 
 - Turn `/saved` into an interactive private-note browser with Open and Delete actions for the latest 10 notes.
@@ -10,8 +24,6 @@
 - Add regression coverage for owner-scoped note selection buttons.
 - No database migration required.
 
-
-
 ## [2.6.9] - 2026-12-23
 
 - Add inline count-selection buttons to bare `/delete`, `/purge` and `/clear` commands (5, 10, 20, 50 and 100).
@@ -21,7 +33,7 @@
 - Add regression coverage for the menu count parser and tracked-message selection.
 - No database migration required.
 
-
+All notable changes are documented here. Every change merged into main must increment the application version in bot/version.py.
 
 ## [2.6.8] - 2026-12-23
 
@@ -31,18 +43,16 @@
 - Explicitly reject whole-chat history deletion because Telegram Bot API does not expose arbitrary message history.
 - Add tests for count parsing and recent-message selection.
 
-
 All notable changes are documented here. Every change merged into main must increment the application version in bot/version.py.
 
 ## [2.6.7] - 2026-12-23
 
 - Add guided argument prompts for common commands when users select bare commands from Telegram's command menu.
 - Turn `/help` command listings into interactive buttons that run commands through the standard middleware and prompt for missing arguments.
-- Scope pending command input to the initiating user and Telegram chat.
+- Scope pending command input to the initiating user and chat.
 - Restrict `/personal`, `/update`, `/save`, `/saved` and `/unsave` to private chats; fail closed if chat context is unavailable.
 - Download and validate generated image bytes server-side, then upload the file to Telegram instead of passing a remote URL to Telegram's fetcher.
 - Add regression tests for guided command flow, privacy boundaries and image uploads.
-
 
 All notable changes are documented here. Every change merged into main must increment the application version in bot/version.py.
 
@@ -54,7 +64,6 @@ All notable changes are documented here. Every change merged into main must incr
 - Partition AI conversation history by Telegram user and chat; add an additive Supabase migration.
 - Prevent private saved user profiles from being included in group-chat AI prompts.
 - Add regression tests for identity, stale-history filtering, chat isolation and group profile privacy.
-
 
 ## [2.6.5] - 2026-12-23
 

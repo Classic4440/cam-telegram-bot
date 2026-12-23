@@ -16,6 +16,7 @@ from bot.commands.utility import build_reminder_conversation_handler, restore_pe
 from bot.config import Settings
 from bot.content import ContentLibrary
 from bot.handlers import handle_audio, handle_image, handle_message, handle_voice
+from bot.handlers.message_handler import handle_channel_post
 from bot.handlers.message_tracker import track_message
 from bot.logging_setup import setup_logging
 from bot.registry import REGISTRY, build_handlers, discover
@@ -179,6 +180,7 @@ async def main() -> None:
     application.add_handler(MessageHandler(filters.AUDIO, handle_audio))
     application.add_handler(MessageHandler(filters.VOICE, handle_voice))
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
+    application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_channel_post, channel_post_updates=True))
 
     stop_event = asyncio.Event()
     loop = asyncio.get_running_loop()

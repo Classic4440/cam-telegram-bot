@@ -86,6 +86,7 @@ class Settings:
     supabase_url: str | None = None
     supabase_key: str | None = None
     weather_api_key: str | None = None
+    pollinations_api_key: str | None = None
     admin_ids: frozenset[int] = frozenset()
     port: int = 10000
     history_messages: int = 16
@@ -128,6 +129,7 @@ class Settings:
             supabase_url=_get("SUPABASE_URL"),
             supabase_key=_get("SUPABASE_KEY"),
             weather_api_key=_get("WEATHER_API_KEY"),
+            pollinations_api_key=_get("POLLINATIONS_API_KEY"),
             admin_ids=_id_set("ADMIN_IDS"),
             port=_int("PORT", 10000, lo=1, hi=65535),
             history_messages=_int("HISTORY_MESSAGES", 16, lo=0, hi=60),
