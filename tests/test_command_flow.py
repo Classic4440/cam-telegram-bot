@@ -88,7 +88,7 @@ def test_image_command_uploads_downloaded_bytes_not_a_remote_url() -> None:
 
         update, context, _state, message = _context()
         context.args = ["a", "fluffy", "orange", "cat"]
-        image_bytes = b"\\xff\\xd8\\xffgenerated-image"
+        image_bytes = b"\xff\xd8\xffgenerated-image"
         with patch(
             "bot.commands.ai.asyncio.to_thread",
             new=AsyncMock(return_value=(image_bytes, "cam-generated.jpg")),
