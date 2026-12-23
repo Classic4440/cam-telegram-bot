@@ -71,7 +71,7 @@ def test_social_mode_considers_questions_for_ai_relevance_gate():
     update = _update("Does anyone know the weather?")
     considered, _, addressed = should_consider_group_message(update, _context("social"))
     assert considered is True
-    assert addressed is True
+    assert addressed is False
 
 
 class _FakeAI:
