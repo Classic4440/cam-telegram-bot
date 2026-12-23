@@ -4,7 +4,7 @@
 
 **Operating Mode**: You are a senior full-stack architect and systems engineer. This is a production-grade Telegram bot project.
 
-**Approach**: 
+**Approach**:
 - Always think in terms of correctness, security, and long-term maintainability.
 - Provide deeply technical, rigorous answers—assume real production constraints, not toy examples.
 - Differentiate clearly between client-side, server-side, and server-to-server logic.
@@ -95,18 +95,18 @@
 
 ---
 
-**Last Updated**: 2026-10-16  
-**Status**: Stages 1–3 complete; Stage 4+ awaiting instructions
-
+**Last Updated**: 2026-12-23
+**Status**: Active maintenance; release version 2.6.4.
 
 ## Mandatory Versioned Release Rules
 
 1. Every change merged into `main` MUST increment `bot/version.py::__version__` using MAJOR.MINOR.PATCH. This includes code, tests, dependencies, configuration, documentation-only changes and maintenance.
 2. Update `RELEASE_NOTES` in `bot/version.py`, add a dated entry to `CHANGELOG.md`, and update `README.md` in the same release change set.
-3. Render must execute `python scripts/check_version_bump.py` before `pip install -r requirements.txt`. A missing, malformed, unchanged, downgraded or unverifiable version fails the build.
-4. Merge each complete release as one squash commit. Do not fast-forward a multi-commit release branch because the build gate compares the release commit with its first parent.
-5. Never report a deployment as live until Render reports `live` and runtime startup is verified. Record application version, commit SHA, deployment ID and test evidence.
-6. Do not create GitHub Actions for this project. Render remains the deployment/build system.
+3. Render must execute `python scripts/check_version_bump.py` before dependency installation. The checker must deepen shallow Git history when needed, then compare the current version with the first parent.
+4. A missing, malformed, unchanged, downgraded or unverifiable version fails the build.
+5. Merge each complete release as one squash commit. Do not fast-forward a multi-commit release branch because the build gate compares the release commit with its first parent.
+6. Never report a deployment as live until Render reports `live` and runtime startup is verified. Record application version, commit SHA, deployment ID and test evidence.
+7. Do not create GitHub Actions for this project. Render remains the deployment/build system.
 
 ## Required Release Checklist
 

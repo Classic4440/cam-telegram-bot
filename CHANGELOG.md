@@ -2,6 +2,12 @@
 
 All notable changes are documented here. Every change merged into `main`, including documentation-only changes, must increment the application version in `bot/version.py`.
 
+## [2.6.4] - 2026-12-23
+
+- Fix the Render version gate when the build starts from a shallow Git checkout.
+- Automatically deepen Git history before reading the first-parent version.
+- Correct README deployment-enforcement instructions and update release documentation.
+
 ## [2.6.3] - 2026-12-23
 
 - Establish mandatory semantic version increments for every repository update.
