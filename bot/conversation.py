@@ -10,7 +10,7 @@ from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.error import TelegramError
 from telegram.ext import ContextTypes
 
-from bot.registry import command, callback, command_summary
+from bot.registry import command, callback
 from bot.formatting import safe_reply
 
 logger = logging.getLogger(__name__)
