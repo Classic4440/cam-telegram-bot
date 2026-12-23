@@ -13,7 +13,7 @@ from bot.conversation import (
 
 def _context(mode="quiet"):
     return SimpleNamespace(
-        chat_data={"cam_presence": {"mode": mode}},
+        chat_data={"cam_presence": {"mode": mode}},\n        bot_data={},
         bot=SimpleNamespace(username="DanielMacBot", id=900),
     )
 
@@ -94,3 +94,11 @@ def test_intent_router_accepts_only_registered_commands():
         "do something", commands,
     ))
     assert invalid["intent"] == "clarify"
+
+
+def test_group_mode_uses_per_chat_bot_settings():
+    context = SimpleNamespace(
+        chat_data={},
+        bot_data={"cam_presence_by_chat": {"-100": {"mode": "muted"}}},
+    )
+    assert group_mode(context, -100) == "muted"
