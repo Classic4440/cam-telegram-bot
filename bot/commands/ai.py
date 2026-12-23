@@ -95,6 +95,7 @@ async def translate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             text,
             user_id=user.id,
             commands=command_summary(),
+            include_profile=bool(update.effective_chat and update.effective_chat.type == "private"),
         )
     except AIUnavailable:
         logger.warning("AI translation service is unavailable")

@@ -96,7 +96,7 @@
 ---
 
 **Last Updated**: 2026-12-23
-**Status**: Active maintenance; release version 2.6.5.
+**Status**: Active maintenance; release version 2.6.6.
 
 ## Mandatory Versioned Release Rules
 

@@ -191,3 +191,46 @@ def test_store_requires_server_side_key_and_does_not_log_it() -> None:
     with pytest.raises(RuntimeError, match="public/anon"):
         build_store("https://example.supabase.co", jwt({"role": "anon"}))
     assert build_store(None, None).durable is False
+
+
+def test_memory_history_isolated_by_user_and_chat() -> None:
+    async def run():
+        store = Store()
+        await store.save_turn(42, "group one", "answer one", chat_id=-1001)
+        await store.save_turn(42, "group two", "answer two", chat_id=-1002)
+        await store.save_turn(42, "private", "private answer", chat_id=42)
+
+        assert [m["content"] for m in await store.load_history(42, 10, chat_id=-1001)] == [
+            "group one", "answer one"
+        ]
+        assert [m["content"] for m in await store.load_history(42, 10, chat_id=-1002)] == [
+            "group two", "answer two"
+        ]
+        assert [m["content"] for m in await store.load_history(42, 10, chat_id=42)] == [
+            "private", "private answer"
+        ]
+
+    asyncio.run(run())
+
+
+def test_supabase_history_query_and_writes_are_scoped_by_chat() -> None:
+    client, table = _client_with_data([
+        {"role": "user", "content": "hello"},
+        {"role": "assistant", "content": "hi"},
+    ])
+    backend = SupabaseBackend(client)
+
+    assert backend.load_history(42, 10, chat_id=-1001) == [
+        {"role": "user", "content": "hello"},
+        {"role": "assistant", "content": "hi"},
+    ]
+    assert table.eq.call_args_list[0].args == ("user_id", 42)
+    assert table.eq.call_args_list[1].args == ("chat_id", -1001)
+
+    backend.save_turn(42, "hello", "hi", chat_id=-1001)
+    inserted = table.insert.call_args.args[0]
+    assert all(row["chat_id"] == -1001 for row in inserted)
+
+    backend.clear_history(42, chat_id=-1001)
+    assert table.eq.call_args_list[-2].args == ("user_id", 42)
+    assert table.eq.call_args_list[-1].args == ("chat_id", -1001)

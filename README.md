@@ -4,7 +4,7 @@ A modular Telegram bot built with Python, python-telegram-bot, Groq AI and Supab
 
 ## Current release
 
-- **Application version:** 2.6.5
+- **Application version:** 2.6.6
 - **Version source of truth:** `bot/version.py`
 - **Production service:** https://cam-telegram-bot.onrender.com
 - **Canonical repository:** https://github.com/Classic4440/cam-telegram-bot
@@ -49,6 +49,15 @@ Release changes must be squash-merged into one commit so the gate compares the c
 8. Report version, commit, deployment ID and test evidence.
 
 Do not deploy intermediate commits from a release branch. Do not claim tests or deployment checks passed unless they were actually run and observed.
+
+## AI identity, context and memory boundaries
+
+- Cam's identity and creator attribution are defined in the AI system prompt; runtime version is authoritative over conversation history.
+- AI history is partitioned by Telegram user and chat. Legacy history without a known chat ID is retained but is not replayed into new chat-scoped conversations.
+- The current Telegram chat title and type are passed as metadata, not instructions.
+- Saved user profiles are injected into private-chat AI requests only; group conversations do not receive the user's private profile.
+- Old assistant self-descriptions with stale versions or false creator claims are filtered before prompt construction.
+- Apply `supabase/migrations/20261223_02_chat_scoped_ai_history.sql` before deploying this release.
 
 ## Project documentation
 

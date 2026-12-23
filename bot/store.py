@@ -148,7 +148,7 @@ class MemoryBackend:
     def __init__(self) -> None:
         self._lock = threading.RLock()
         self._ids = itertools.count(1)
-        self.history: dict[int, deque[dict[str, str]]] = defaultdict(lambda: deque(maxlen=200))
+        self.history: dict[tuple[int, int | None], deque[dict[str, str]]] = defaultdict(lambda: deque(maxlen=200))
         self.profiles: dict[int, dict[str, Any]] = {}
         self.user_profiles: dict[int, str] = {}
         self.todos: dict[int, list[dict[str, Any]]] = defaultdict(list)
@@ -156,18 +156,19 @@ class MemoryBackend:
         self.reminders: dict[int, dict[str, Any]] = {}
 
     # history -------------------------------------------------------------------------
-    def load_history(self, user_id: int, limit: int) -> list[dict[str, str]]:
+    def load_history(self, user_id: int, limit: int, chat_id: int | None = None) -> list[dict[str, str]]:
         with self._lock:
-            return list(self.history[user_id])[-limit:] if limit > 0 else []
+            return list(self.history[(user_id, chat_id)])[-limit:] if limit > 0 else []
 
-    def save_turn(self, user_id: int, user_text: str, reply: str) -> None:
+    def save_turn(self, user_id: int, user_text: str, reply: str, chat_id: int | None = None) -> None:
         with self._lock:
-            self.history[user_id].append({"role": "user", "content": user_text})
-            self.history[user_id].append({"role": "assistant", "content": reply})
+            history = self.history[(user_id, chat_id)]
+            history.append({"role": "user", "content": user_text})
+            history.append({"role": "assistant", "content": reply})
 
-    def clear_history(self, user_id: int) -> None:
+    def clear_history(self, user_id: int, chat_id: int | None = None) -> None:
         with self._lock:
-            self.history.pop(user_id, None)
+            self.history.pop((user_id, chat_id), None)
 
     # profiles ------------------------------------------------------------------------
     def get_profile(self, user_id: int) -> dict[str, Any] | None:
@@ -305,12 +306,14 @@ class SupabaseBackend:
         return self.client.table(name)
 
     # history -------------------------------------------------------------------------
-    def load_history(self, user_id: int, limit: int) -> list[dict[str, str]]:
+    def load_history(self, user_id: int, limit: int, chat_id: int | None = None) -> list[dict[str, str]]:
         if limit <= 0:
             return []
+        query = self._t("chat_history").select("role, content").eq("user_id", user_id)
+        if chat_id is not None:
+            query = query.eq("chat_id", chat_id)
         rows = (
-            self._t("chat_history").select("role, content").eq("user_id", user_id)
-            .order("created_at", desc=True).order("id", desc=True).limit(limit).execute().data or []
+            query.order("created_at", desc=True).order("id", desc=True).limit(limit).execute().data or []
         )
         return [
             {"role": r["role"], "content": r["content"]}
@@ -318,14 +321,17 @@ class SupabaseBackend:
             if r.get("role") in {"user", "assistant"} and isinstance(r.get("content"), str)
         ]
 
-    def save_turn(self, user_id: int, user_text: str, reply: str) -> None:
+    def save_turn(self, user_id: int, user_text: str, reply: str, chat_id: int | None = None) -> None:
         self._t("chat_history").insert([
-            {"user_id": user_id, "role": "user", "content": user_text},
-            {"user_id": user_id, "role": "assistant", "content": reply},
+            {"user_id": user_id, "chat_id": chat_id, "role": "user", "content": user_text},
+            {"user_id": user_id, "chat_id": chat_id, "role": "assistant", "content": reply},
         ]).execute()
 
-    def clear_history(self, user_id: int) -> None:
-        self._t("chat_history").delete().eq("user_id", user_id).execute()
+    def clear_history(self, user_id: int, chat_id: int | None = None) -> None:
+        query = self._t("chat_history").delete().eq("user_id", user_id)
+        if chat_id is not None:
+            query = query.eq("chat_id", chat_id)
+        query.execute()
 
     # profiles ------------------------------------------------------------------------
     def get_profile(self, user_id: int) -> dict[str, Any] | None:
@@ -573,15 +579,15 @@ class Store:
         return result
 
     # history
-    async def load_history(self, user_id: int, limit: int) -> list[dict[str, str]]:
-        return await self._call("load_history", user_id, limit)
+    async def load_history(self, user_id: int, limit: int, chat_id: int | None = None) -> list[dict[str, str]]:
+        return await self._call("load_history", user_id, limit, chat_id)
 
-    async def save_turn(self, user_id: int, user_text: str, reply: str) -> None:
-        await self._call("save_turn", user_id, user_text, reply)
+    async def save_turn(self, user_id: int, user_text: str, reply: str, chat_id: int | None = None) -> None:
+        await self._call("save_turn", user_id, user_text, reply, chat_id)
 
-    async def clear_history(self, user_id: int) -> None:
-        self.local.clear_history(user_id)
-        await self._call("clear_history", user_id)
+    async def clear_history(self, user_id: int, chat_id: int | None = None) -> None:
+        self.local.clear_history(user_id, chat_id)
+        await self._call("clear_history", user_id, chat_id)
 
     # profile + xp
     def add_xp(self, user_id: int, username: str | None, amount: int) -> None:

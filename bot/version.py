@@ -1,9 +1,10 @@
 """Application version and release notes."""
 
-__version__ = "2.6.5"
+__version__ = "2.6.6"
 
 RELEASE_NOTES = (
-    "Fixed Render's version-gate history fetch to use the canonical HTTPS GitHub repository URL "
-    "instead of assuming an origin remote exists. Updated release documentation and build "
-    "verification instructions. Retains all features from 2.6.4."
+    "Corrected Cam's authoritative identity and creator attribution; injects live Telegram chat "
+    "metadata; filters obsolete self-identification replies; isolates AI history by user and chat; "
+    "and prevents private user profiles from being injected into group conversations. Adds the "
+    "chat-scoped history migration and regression coverage."
 )
