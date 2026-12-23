@@ -44,7 +44,10 @@ def has_bot_mention(message, bot_username: str | None) -> bool:
 
 
 def group_mode(context, chat_id: int) -> str:
-    settings = context.chat_data.get("cam_presence", {})
+    all_settings = context.bot_data.get("cam_presence_by_chat", {})
+    settings = all_settings.get(str(chat_id), {}) if isinstance(all_settings, dict) else {}
+    if not settings:
+        settings = context.chat_data.get("cam_presence", {})
     mode = settings.get("mode", "quiet") if isinstance(settings, dict) else "quiet"
     return mode if mode in _MODES else "quiet"
 
@@ -64,54 +67,71 @@ def is_direct_address(update: Update, context) -> tuple[bool, str]:
 
 def _mode_keyboard(chat_id: int, owner_id: int) -> InlineKeyboardMarkup:
     rows = [
-        [InlineKeyboardButton("🔇 Muted", callback_data=f"cam_mode:muted:{owner_id}"),
-         InlineKeyboardButton("Quiet", callback_data=f"cam_mode:quiet:{owner_id}")],
-        [InlineKeyboardButton("Selective", callback_data=f"cam_mode:selective:{owner_id}"),
-         InlineKeyboardButton("Social", callback_data=f"cam_mode:social:{owner_id}")],
+        [InlineKeyboardButton("🔇 Muted", callback_data=f"cam_mode:muted:{owner_id}:{chat_id}"),
+         InlineKeyboardButton("Quiet", callback_data=f"cam_mode:quiet:{owner_id}:{chat_id}")],
+        [InlineKeyboardButton("Selective", callback_data=f"cam_mode:selective:{owner_id}:{chat_id}"),
+         InlineKeyboardButton("Social", callback_data=f"cam_mode:social:{owner_id}:{chat_id}")],
     ]
     return InlineKeyboardMarkup(rows)
 
 
-@command("cam_mode", description="Configure Cam's group conversation presence (admins only)", category="Admin")
+@command("cam_mode", description="Configure Cam's group or channel presence (admins only)", category="Admin")
 async def cam_mode(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     chat, user, message = update.effective_chat, update.effective_user, update.effective_message
-    if chat is None or user is None or message is None or chat.type not in {"group", "supergroup", "channel"}:
-        await safe_reply(update, "Use /cam_mode in a group or channel.")
+    if chat is None or user is None or message is None:
+        return
+    target = chat
+    if chat.type == "private":
+        if not context.args:
+            await safe_reply(update, "In a private chat, use /cam_mode @channelusername to configure a channel. In a group, use /cam_mode directly.")
+            return
+        try:
+            target = await context.bot.get_chat(context.args[0])
+        except TelegramError:
+            await safe_reply(update, "I couldn't find that channel. Use its public @username or numeric chat ID.")
+            return
+    if target.type not in {"group", "supergroup", "channel"}:
+        await safe_reply(update, "Cam presence settings are available for groups and channels.")
         return
     try:
-        member = await context.bot.get_chat_member(chat.id, user.id)
+        member = await context.bot.get_chat_member(target.id, user.id)
     except TelegramError:
-        await safe_reply(update, "I couldn't verify your admin permissions.")
+        await safe_reply(update, "I couldn't verify your admin permissions in that chat. Make sure Cam is an administrator there.")
         return
     if member.status not in {"administrator", "creator"}:
         await safe_reply(update, "Only chat administrators can change Cam's conversation mode.")
         return
-    current = group_mode(context, chat.id)
+    current = group_mode(context, target.id)
     await message.reply_text(
-        f"Cam's current mode: {current}.\n\n" + "\n".join(f"• {name}: {_MODE_HELP[name]}" for name in _MODES),
-        reply_markup=_mode_keyboard(chat.id, user.id),
+        f"Cam's current mode in {target.title or 'this chat'}: {current}.\n\n"
+        + "\n".join(f"• {name}: {_MODE_HELP[name]}" for name in _MODES),
+        reply_markup=_mode_keyboard(target.id, user.id),
     )
 
 
 @callback("cam_mode")
 async def set_cam_mode(update: Update, context: ContextTypes.DEFAULT_TYPE, payload: str) -> None:
-    query, user, chat = update.callback_query, update.effective_user, update.effective_chat
+    query, user = update.callback_query, update.effective_user
     parts = payload.split(":")
-    if query is None or user is None or chat is None or len(parts) != 2:
+    if query is None or user is None or len(parts) != 3:
         return
-    mode, owner = parts
-    if mode not in _MODES or not owner.isdigit() or int(owner) != user.id:
+    mode, owner, target_text = parts
+    if mode not in _MODES or not owner.isdigit() or int(owner) != user.id or not target_text.lstrip("-").isdigit():
         return
+    target_chat_id = int(target_text)
     try:
-        member = await context.bot.get_chat_member(chat.id, user.id)
+        member = await context.bot.get_chat_member(target_chat_id, user.id)
     except TelegramError:
-        await query.answer("Could not verify admin permissions.", show_alert=True)
+        await query.answer("Could not verify your admin permissions in that chat.", show_alert=True)
         return
     if member.status not in {"administrator", "creator"}:
-        await query.answer("Only chat administrators can change this.", show_alert=True)
+        await query.answer("Only that chat's administrators can change this.", show_alert=True)
         return
-    context.chat_data["cam_presence"] = {"mode": mode, "updated_by": user.id, "updated_at": time.time()}
-    await query.edit_message_text(f"Cam mode set to {mode}.\n{_MODE_HELP[mode]}")
+    settings = context.bot_data.setdefault("cam_presence_by_chat", {})
+    settings[str(target_chat_id)] = {"mode": mode, "updated_by": user.id, "updated_at": time.time()}
+    if update.effective_chat and update.effective_chat.id == target_chat_id:
+        context.chat_data["cam_presence"] = settings[str(target_chat_id)]
+    await query.edit_message_text(f"Cam mode set to {mode} for chat {target_chat_id}.\n{_MODE_HELP[mode]}")
 
 
 def should_consider_group_message(update: Update, context) -> tuple[bool, str, bool]:
