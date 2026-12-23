@@ -12,7 +12,7 @@ from bot.version import RELEASE_NOTES, __version__
 def test_version_and_release_notes_are_in_ai_system_prompt() -> None:
     prompt = build_system_prompt("default", "chat")
 
-    assert f"You are version {__version__}." in prompt
+    assert f"Your authoritative runtime version is {__version__}." in prompt
     assert f"Here are your release notes: {RELEASE_NOTES}" in prompt
     assert "If a user asks about your version or what's new, state this exact runtime version." in prompt
 

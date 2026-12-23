@@ -64,8 +64,8 @@ def test_profile_is_injected_into_chat_and_task_system_prompts() -> None:
             system_prompt = request["messages"][0]["content"]
             assert "Likes astronomy" in system_prompt
             assert (
-                "You DO have long-term memory. NEVER say 'I don't have personal information.' "
-                "Always refer to the user's profile."
+                "Use supplied user profile data only when it is available in this request. "
+                "Do not infer private profile facts or imply that no profile exists when profile data is withheld."
             ) in system_prompt
 
     asyncio.run(run())

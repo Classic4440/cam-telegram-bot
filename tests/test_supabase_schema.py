@@ -51,3 +51,18 @@ def test_versioned_migration_covers_all_remote_store_tables_and_secure_access() 
     assert "using (true)" not in migration
     assert "with check (true)" not in migration
     assert "drop table" not in migration
+
+
+def test_chat_history_migration_adds_chat_scope_without_rewriting_legacy_rows() -> None:
+    migration = (
+        Path(__file__).resolve().parents[1]
+        / "supabase"
+        / "migrations"
+        / "20261223_02_chat_scoped_ai_history.sql"
+    ).read_text(encoding="utf-8").lower()
+    normalized = " ".join(migration.split())
+    assert "add column if not exists chat_id bigint" in normalized
+    assert "on public.chat_history (user_id, chat_id, created_at desc, id desc)" in normalized
+    assert "historical rows remain chat_id null" in normalized
+    assert "drop table" not in normalized
+    assert "delete from public.chat_history" not in normalized
