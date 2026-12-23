@@ -10,6 +10,7 @@ from telegram.ext import ContextTypes
 
 from bot.formatting import code_block, safe_reply
 from bot.registry import register
+from bot.commands.moderation import request_bulk_delete
 
 logger = logging.getLogger(__name__)
 _NATURAL_DELETE_RE = re.compile(
@@ -105,22 +106,26 @@ async def cmd_admin(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 @register("delete")
 async def cmd_delete(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Delete a message by replying to it with /delete."""
+    """Delete a replied-to message or request a confirmed bulk delete with /delete 5."""
     message = update.message
     chat = update.effective_chat
-    if (
-        message is None
-        or message.reply_to_message is None
-        or chat is None
-        or chat.type not in {"group", "supergroup"}
-    ):
-        await safe_reply(
-            update,
-            "Usage: reply to the message you want to remove with /delete.",
-        )
+    if message is None or chat is None or chat.type not in {"group", "supergroup"}:
+        await safe_reply(update, "Message deletion is available in groups and supergroups only.")
         return
 
-    await _delete_replied_message(update, context)
+    if context.args:
+        await request_bulk_delete(update, context, context.args)
+        return
+
+    if message.reply_to_message is not None:
+        await _delete_replied_message(update, context)
+        return
+
+    await safe_reply(
+        update,
+        "Choose a target by replying with /delete, or remove recent messages with /delete 5. "
+        "Bulk deletion always shows a confirmation first.",
+    )
 
 
 def is_natural_delete_request(text: str) -> bool:
@@ -134,11 +139,17 @@ async def handle_natural_delete_request(
 ) -> None:
     message = update.message
     chat = update.effective_chat
-    if message is None or message.reply_to_message is None:
+    if message is None:
+        return
+    if message.reply_to_message is None:
+        count_match = re.search(r"\b(?:last|previous)\s+(\d+)\s+(?:messages?|posts?)?\b", message.text or "", re.IGNORECASE)
+        if count_match and chat is not None and chat.type in {"group", "supergroup"}:
+            await request_bulk_delete(update, context, [count_match.group(1)])
+            return
         if chat is not None and chat.type in {"group", "supergroup"}:
             response = (
-                "Reply to the message you want removed and ask me to delete it, "
-                "for example: “delete this message”. I’ll check permissions first."
+                "Reply to a message and ask me to delete it, or say “delete the last 5 messages”. "
+                "For bulk deletion I will show a confirmation first."
             )
         else:
             response = "I can only delete messages in groups, and only when the required permissions are available."
