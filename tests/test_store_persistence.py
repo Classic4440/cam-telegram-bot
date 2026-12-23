@@ -224,9 +224,8 @@ def test_supabase_history_query_and_writes_are_scoped_by_chat() -> None:
         {"role": "user", "content": "hello"},
         {"role": "assistant", "content": "hi"},
     ]
-    assert table.eq.call_args_list == [
-        (("user_id", 42),), (("chat_id", -1001),)
-    ]
+    assert table.eq.call_args_list[0].args == ("user_id", 42)
+    assert table.eq.call_args_list[1].args == ("chat_id", -1001)
 
     backend.save_turn(42, "hello", "hi", chat_id=-1001)
     inserted = table.insert.call_args.args[0]

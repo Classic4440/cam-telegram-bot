@@ -14,7 +14,7 @@ def test_version_and_release_notes_are_in_ai_system_prompt() -> None:
 
     assert f"You are version {__version__}." in prompt
     assert f"Here are your release notes: {RELEASE_NOTES}" in prompt
-    assert "If a user asks about your version or what's new, use this information." in prompt
+    assert "If a user asks about your version or what's new, state this exact runtime version." in prompt
 
 
 def test_version_command_is_registered_and_returns_release_notes() -> None:

@@ -280,7 +280,8 @@ def test_group_chat_history_and_ai_context_are_chat_scoped_without_private_profi
         await handle_user_text(update, context, message.text)
 
         assert calls[0][2]["chat_context"] == {
-            "type": "supergroup", "title": "CAM HQ", "username": ""
+            "type": "supergroup", "title": "CAM HQ", "username": "",
+            "sender_name": "", "sender_username": ""
         }
         assert calls[0][2]["include_profile"] is False
         assert await state.store.load_history(42, 10, chat_id=-100123) == [
