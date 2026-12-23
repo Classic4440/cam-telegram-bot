@@ -13,7 +13,7 @@ from bot.store import PersistenceFailure
 async def _require_private_chat(update: Update) -> bool:
     chat = getattr(update, "effective_chat", None)
     message = getattr(update, "effective_message", None)
-    if chat is not None and chat.type != "private":
+    if chat is None or chat.type != "private":
         if message is not None:
             await message.reply_text("For privacy, manage saved notes by messaging me directly.")
         return False
