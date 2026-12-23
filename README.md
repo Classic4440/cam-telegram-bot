@@ -4,7 +4,7 @@ A modular Telegram bot built with Python, python-telegram-bot, Groq AI and Supab
 
 ## Current release
 
-- **Application version:** 2.6.7
+- **Application version:** 2.6.8
 - **Version source of truth:** `bot/version.py`
 - **Production service:** https://cam-telegram-bot.onrender.com
 - **Canonical repository:** https://github.com/Classic4440/cam-telegram-bot
@@ -65,7 +65,7 @@ Do not deploy intermediate commits from a release branch. Do not claim tests or 
 - `/help` category listings provide interactive command buttons. Selecting one runs the command inside the bot and asks for missing details where needed.
 - Pending command input is scoped to the initiating Telegram user and chat; the next text message is consumed as that command's arguments.
 - `/personal`, `/update`, `/save`, `/saved` and `/unsave` are private-chat-only. The bot fails closed when the chat type is unavailable.
-- Image generation downloads and validates the provider's image bytes on the server, then uploads the file to Telegram; Telegram no longer has to fetch a third-party URL.
+- Image generation downloads and validates the provider's image bytes on the server, then uploads the file to Telegram; Telegram no longer has to fetch a third-party URL.\n- In groups, `/delete` opens an interactive menu; `/delete 5|10|20|50`, `/purge` and `/clear` offer a preview and explicit confirmation before bulk cleanup. Replying to a message with `/delete` still deletes that single message.\n- Bulk cleanup targets only messages observed by Cam since the current process started (up to 200 per chat), requires the requester to be a group administrator and Cam to have `can_delete_messages`, and is limited to 50 messages per action. Telegram does not let bots enumerate or erase a group's entire chat history; privacy settings and restarts can limit tracked coverage. Messages outside Telegram's deletion window are not eligible.
 
 ## Project documentation
 
