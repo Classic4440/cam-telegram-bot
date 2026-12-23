@@ -209,10 +209,10 @@ def is_obsolete_identity_history_message(message: dict[str, str]) -> bool:
     content = message.get("content", "")
     if not isinstance(content, str):
         return False
-    is_self_description = bool(re.search(r"(?i)\\b(?:i[’']?m|i am)\\s+cam\\b|\\btelegram bot\\b", content))
+    is_self_description = bool(re.search(r"(?i)\b(?:i[’']?m|i am)\s+cam\b|\btelegram bot\b", content))
     has_stale_version = any(
         version != __version__
-        for version in re.findall(r"(?i)\\bversion\\s+(\\d+\\.\\d+\\.\\d+)\\b", content)
+        for version in re.findall(r"(?i)\bversion\s+(\d+\.\d+\.\d+)\b", content)
     )
     false_creator_claim = bool(re.search(
         r"(?i)built by the team behind the telegram bot platform|created by telegram|created by render",
