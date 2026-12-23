@@ -2,6 +2,17 @@
 
 All notable changes are documented here. Every change merged into main must increment the application version in bot/version.py.
 
+## [2.6.8] - 2026-12-23
+
+- Add interactive count presets (5, 10, 20, 50 and 100) to `/delete`, `/purge` and `/clear`.
+- Show the selected message count and require an explicit confirmation before bulk deletion.
+- Register the bounded group-message tracker before command handlers; exclude slash commands from deletion targets.
+- Re-check both requester administrator status and the bot's Delete Messages permission at confirmation time.
+- Retain per-message deletion attempts and report successful and failed deletions separately.
+- Reject requests to clear an entire group history and explain Telegram's Bot API limitations.
+- Add tests for count parsing, history limits, selection ordering and stale-message filtering.
+- No database migration required; tracked message IDs are held in memory and reset when the process restarts.
+
 ## [2.6.7] - 2026-12-23
 
 - Add guided argument prompts for common commands when users select bare commands from Telegram's command menu.
