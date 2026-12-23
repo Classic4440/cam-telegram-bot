@@ -2,6 +2,16 @@
 
 All notable changes are documented here. Every change merged into main must increment the application version in bot/version.py.
 
+## [2.6.8] - 2026-12-23
+
+- Replace reply-only `/delete` usage with an interactive cleanup menu and count presets: 5, 10, 20 or 50 messages.
+- Add `/purge` and `/clear` entry points; all bulk deletion requires an explicit preview and confirmation.
+- Track up to 200 observable group messages per chat process, and only target known message IDs from that buffer.
+- Re-check requester administrator status and the bot's delete permission before preparing and executing deletion.
+- Keep the reply-to-delete workflow for single-message cleanup.
+- Document Telegram's history-access, privacy-mode, process-restart and 48-hour deletion limitations.
+- No database migration required; recent-message tracking is in memory and resets on process restart.
+
 ## [2.6.7] - 2026-12-23
 
 - Add guided argument prompts for common commands when users select bare commands from Telegram's command menu.
