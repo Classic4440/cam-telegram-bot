@@ -166,6 +166,8 @@ async def handle_saved_callback(
             await query.edit_message_text(str(exc))
             return
         status = "Saved note deleted." if deleted else "That note was already removed."
+        if deleted and not store.durable:
+            status += " This change is in memory only and may be lost when the bot restarts."
         await query.edit_message_text(
             status,
             reply_markup=InlineKeyboardMarkup([[
