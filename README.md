@@ -57,7 +57,7 @@ Do not deploy intermediate commits from a release branch. Do not claim tests or 
 - The current Telegram chat title and type are passed as metadata, not instructions.
 - Saved user profiles are injected into private-chat AI requests only; group conversations do not receive the user's private profile.
 - Old assistant self-descriptions with stale versions or false creator claims are filtered before prompt construction.
-- Apply `supabase/migrations/20261223_02_chat_scoped_ai_history.sql` before deploying this release.
+- The chat-scoped history migration from 2.6.6 is already applied in production; 2.6.7 adds no database migration.
 
 ## Command interaction and privacy
 
