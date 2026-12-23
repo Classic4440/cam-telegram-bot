@@ -1,9 +1,9 @@
 """Application version and release notes."""
 
-__version__ = "2.6.3"
+__version__ = "2.6.4"
 
 RELEASE_NOTES = (
-    "Introduced mandatory semantic version increments for every deployable repository update, "
-    "including documentation-only changes. Added a Render build-time version gate, release checklist, "
-    "and versioning policy documentation. Retains all features from 2.6.2."
+    "Fixed the Render version gate for shallow Git checkouts by deepening repository history "
+    "before reading the first-parent version. Updated release documentation and deployment "
+    "verification guidance. Retains all features from 2.6.3."
 )
